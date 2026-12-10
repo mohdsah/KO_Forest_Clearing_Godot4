@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cape_blue"
+display_name = "Azure Cape"
+slot = 4
+placeholder_kind = "cape"
+tint = Color(0.2, 0.32, 0.75, 1)
+intelligence = 2

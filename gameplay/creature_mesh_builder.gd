@@ -7,6 +7,19 @@ const MU = preload("res://maps/forest_clearing/Shared/mesh_utils.gd")
 
 enum Group { RIGID = 0, SWING_A = 1, SWING_B = 2, WEAPON = 3, WING_L = 4, WING_R = 5, SWAY = 6 }
 
+## V3 knight rig: pivots and sockets (model space, feet at origin, facing -Z).
+## creature_model.gd rotates the shoulder sockets with the SAME maths as the
+## shader so equipment held in the hands follows the GPU-animated arms.
+const LIMB_SWING := 0.65
+const SHOULDER_Y := 1.48
+const SOCKET_HEAD := Vector3(0, 1.8, 0)
+const SOCKET_BODY := Vector3(0, 1.25, 0)
+const SOCKET_BACK := Vector3(0, 1.45, 0.2)
+const SHOULDER_R := Vector3(0.37, SHOULDER_Y, 0.0)
+const SHOULDER_L := Vector3(-0.37, SHOULDER_Y, 0.0)
+const HAND_R := Vector3(0.42, 0.95, -0.09)
+const HAND_L := Vector3(-0.42, 0.97, -0.06)
+
 static var _cache: Dictionary = {}
 
 
@@ -256,3 +269,40 @@ static func knight() -> ArrayMesh:
 	_beam(st, Vector3(0.42, 1.02, -0.1), Vector3(0.42, 1.04, -0.1), 0.26, 0.06, gold, gold)
 	_beam(st, Vector3(0.42, 1.04, -0.1), Vector3(0.42, 1.95, -0.22), 0.07, 0.015, Color(0.85, 0.88, 0.92), steel)
 	return _finish("knight", st)
+
+
+## V3: knight body WITHOUT equipment (helmet, armour, weapons, cape are
+## separate meshes on sockets - see characters/equipment/equipment_meshes.gd).
+## Placeholder art: procedural, clearly not a final character model.
+static func knight_base(skin: Color = Color(0.86, 0.68, 0.55), hair: Color = Color(0.25, 0.17, 0.1), tunic: Color = Color(0.3, 0.33, 0.42)) -> ArrayMesh:
+	var key := "knight_base_%s_%s_%s" % [skin.to_html(), hair.to_html(), tunic.to_html()]
+	if _cache.has(key):
+		return _cache[key]
+	var st := _begin()
+	var trousers := Color(0.24, 0.2, 0.17)
+	var leather := Color(0.32, 0.21, 0.12)
+	# Legs
+	for side in [[-1.0, Group.SWING_B], [1.0, Group.SWING_A]]:
+		var sx: float = side[0]
+		var hip := Vector3(0.14 * sx, 0.95, 0.0)
+		_part(side[1], Vector2(hip.y, hip.z), 0.0)
+		_limb(st, hip, Vector3(0.15 * sx, 0.14, 0.0), 0.11, 0.085, trousers, trousers.darkened(0.25), 7)
+		MU.add_box(st, Vector3(0.15 * sx, 0.07, -0.04), Vector3(0.15, 0.14, 0.29), Basis.IDENTITY, leather, leather.darkened(0.3))
+	# Torso (tunic), belt, neck, head + hair
+	_part(Group.RIGID)
+	_blob(st, Vector3(0, 1.25, 0), Vector3(0.27, 0.34, 0.19), tunic.lightened(0.08), tunic.darkened(0.3))
+	_blob(st, Vector3(0, 0.98, 0), Vector3(0.24, 0.14, 0.18), tunic, tunic.darkened(0.35))
+	MU.add_box(st, Vector3(0, 0.97, 0), Vector3(0.46, 0.07, 0.3), Basis.IDENTITY, leather, leather.darkened(0.3))
+	_limb(st, Vector3(0, 1.55, 0), Vector3(0, 1.66, 0), 0.07, 0.065, skin.darkened(0.1), skin)
+	_blob(st, Vector3(0, 1.78, -0.01), Vector3(0.14, 0.17, 0.15), skin, skin.darkened(0.25))
+	_blob(st, Vector3(0, 1.86, 0.03), Vector3(0.15, 0.11, 0.15), hair.lightened(0.1), hair.darkened(0.2), null, 0.0)
+	_eyes(st, 1.8, -0.14, 0.05, 0.018)
+	# Arms: left swings with the right leg; right arm = weapon arm.
+	_part(Group.SWING_A, Vector2(SHOULDER_Y, 0.0))
+	_limb(st, SHOULDER_L, HAND_L + Vector3(0, 0.03, 0), 0.07, 0.06, tunic, tunic.darkened(0.2))
+	_blob(st, HAND_L, Vector3(0.05, 0.06, 0.05), skin, skin.darkened(0.2), null, 0.0, 0)
+	_part(Group.WEAPON, Vector2(SHOULDER_Y, 0.0))
+	_limb(st, SHOULDER_R, HAND_R + Vector3(0, 0.03, 0), 0.07, 0.06, tunic, tunic.darkened(0.2))
+	_blob(st, HAND_R, Vector3(0.05, 0.06, 0.05), skin, skin.darkened(0.2), null, 0.0, 0)
+	return _finish(key, st)
+

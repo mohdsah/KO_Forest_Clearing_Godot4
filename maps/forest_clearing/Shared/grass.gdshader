@@ -55,6 +55,11 @@ void vertex() {
 }
 
 void fragment() {
+	// V3 fix: double-sided blades - back faces get a flipped (downward) normal
+	// and rendered almost black. Light both sides like the front face.
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
 	ALBEDO = COLOR.rgb * mix(1.0 - root_darkness, 1.0, v_height);
 	ROUGHNESS = 0.85;
 	BACKLIGHT = backlight_color * v_height;

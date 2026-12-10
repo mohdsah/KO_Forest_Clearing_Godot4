@@ -11,6 +11,8 @@ extends Node3D
 
 const Config = preload("res://maps/forest_clearing/Shared/forest_config.gd")
 const FOLIAGE = preload("res://maps/forest_clearing/Shared/foliage_material.tres")
+const FOLIAGE_SHADER = preload("res://maps/forest_clearing/Shared/foliage.gdshader")
+const FOLIAGE_FADE_SHADER = preload("res://maps/forest_clearing/Shared/foliage_fade.gdshader")
 
 @export_range(5.0, 85.0) var sun_elevation := 38.0:
 	set(v):
@@ -55,6 +57,10 @@ func apply_quality(cfg: Config) -> void:
 	if vp != null:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = cfg.render_scale
+	# V3: MED/HIGH fade foliage that blocks the camera (dither); LOW keeps the
+	# discard-free shader for early-z on weak GPUs.
+	var foliage_mat: ShaderMaterial = FOLIAGE
+	foliage_mat.shader = FOLIAGE_FADE_SHADER if cfg.quality != Config.Quality.LOW else FOLIAGE_SHADER
 	FOLIAGE.set_shader_parameter(&"detail_strength", cfg.surface_detail)
 	sun.light_angular_distance = 0.6 if cfg.quality == Config.Quality.HIGH else 0.0
 	var env := ($WorldEnvironment as WorldEnvironment).environment

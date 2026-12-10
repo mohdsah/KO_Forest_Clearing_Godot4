@@ -1,6 +1,8 @@
-# Knight Online – Forest Clearing V2 (Godot 4.7)
+# Knight Online – Forest Clearing V3 (Godot 4.7)
 
-See CHANGELOG.md for what changed in V2.
+V3 adds a reusable MMORPG player character: `characters/player/PlayerCharacter.tscn` with attributes, equipment, animation state machine, camera, HUD and Android touch controls. See CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md and TEST_REPORT_V3.md (90/90 automated checks in Godot 4.7.2). V2 history is in CHANGELOG.md.
+
+Run tests: `GODOT=/path/to/godot tests/run_tests.sh`
 
 A fantasy forest clearing map in the style of classic Knight Online, with a third-person test knight and placeholder monsters so you can walk it straight away.
 
@@ -13,7 +15,9 @@ A fantasy forest clearing map in the style of classic Knight Online, with a thir
 | Right-drag, mouse wheel | Orbit and zoom the camera |
 | Touch | Left half = virtual stick, right half = orbit |
 | Click / tap a monster | Target it, walk to it and auto-attack |
-| Tab / Esc | Target the nearest monster / clear the target |
+| Tab / F / Esc | Target the nearest monster / attack / clear the target |
+| R / C | Toggle walk/run / character status panel |
+| Touch | Joystick + ATK, RUN, TGT and STAT buttons (F6 shows them on desktop) |
 | 1 / 2 / 3 | Switch quality to LOW / MEDIUM / HIGH at runtime |
 | F4 / F3 | Show spawn-zone debug rings / hide the HUD |
 

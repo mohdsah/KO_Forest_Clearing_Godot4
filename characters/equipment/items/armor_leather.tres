@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "armor_leather"
+display_name = "Leather Armor"
+slot = 1
+placeholder_kind = "armor_leather"
+defense = 7.0
+dexterity = 2

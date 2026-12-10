@@ -15,8 +15,8 @@ const SAVE_PATH := "res://maps/forest_clearing/Navigation/forest_navmesh.res"
 
 @export var saved_navmesh: NavigationMesh
 @export var agent_radius := 0.5
-@export var agent_height := 1.8
-@export var agent_max_climb := 0.45
+@export var agent_height := 2.0
+@export var agent_max_climb := 0.5
 @export var agent_max_slope := 40.0
 ## Editor button: build the map first (ForestMap editor preview), then tick.
 @export var bake_and_save := false:

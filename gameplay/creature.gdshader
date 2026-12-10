@@ -13,6 +13,7 @@ instance uniform float walk_amount = 0.0;
 instance uniform float attack_amount = 0.0;
 instance uniform float flap_phase = 0.0;
 instance uniform float hit_flash = 0.0;
+instance uniform float swing_scale = 1.0;      // V3: bigger stride when running
 instance uniform vec4 tint = vec4(1.0);
 
 uniform float limb_swing = 0.65;
@@ -36,11 +37,11 @@ void vertex() {
 	float g = UV.x;
 	float a = 0.0;
 	if (g > 0.5 && g < 1.5) {
-		a = sin(walk_phase) * limb_swing * walk_amount;
+		a = sin(walk_phase) * limb_swing * swing_scale * walk_amount;
 	} else if (g > 1.5 && g < 2.5) {
-		a = -sin(walk_phase) * limb_swing * walk_amount;
+		a = -sin(walk_phase) * limb_swing * swing_scale * walk_amount;
 	} else if (g > 2.5 && g < 3.5) {
-		a = -sin(walk_phase) * limb_swing * 0.6 * walk_amount * (1.0 - attack_amount) + attack_amount * 1.9;
+		a = -sin(walk_phase) * limb_swing * swing_scale * 0.6 * walk_amount * (1.0 - attack_amount) + attack_amount * 1.9;
 	}
 	if (a != 0.0) {
 		VERTEX = rot_x(VERTEX, UV2, a);

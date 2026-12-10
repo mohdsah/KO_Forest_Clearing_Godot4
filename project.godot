@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Knight Online - Forest Clearing"
-config/version="2.0"
+config/version="3.0"
 config/description="Knight Online-style fantasy forest clearing map for Godot 4."
 run/main_scene="res://demo/Main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
@@ -16,6 +16,8 @@ config/icon="res://icon.svg"
 
 window/size/viewport_width=1600
 window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=0
 
 [layer_names]

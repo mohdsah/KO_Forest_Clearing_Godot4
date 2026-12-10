@@ -8,7 +8,11 @@ var _accum := 0.0
 
 func _ready() -> void:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 12)
+	# V3: top-right, the character HUD owns the top-left corner.
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_top = 12
+	panel.offset_right = -12
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.05, 0.05, 0.04, 0.6)
 	style.set_content_margin_all(10)
@@ -35,22 +39,14 @@ func bind_player(p: Node) -> void:
 func _combat_line() -> String:
 	if _player == null:
 		return ""
-	var hp := _player.get_node_or_null(^"Health")
 	var combat := _player.get_node_or_null(^"Combat")
-	var line := ""
-	if hp != null:
-		line = "HP %d/%d" % [int(hp.get(&"health")), int(hp.get(&"max_health"))]
-		if hp.get(&"is_dead"):
-			line += " (dead - respawning)"
+	var anim := _player.get_node_or_null(^"Animator")
+	var line := "Anim: %s" % (anim.call(&"state_name") if anim else "?")
 	if combat != null:
-		line += "   EXP %d" % int(combat.get(&"experience"))
 		var t = combat.get(&"target")
 		if t != null and is_instance_valid(t):
-			var th = t.get_node_or_null(^"Health")
 			var ai = t.get_node_or_null(^"AI")
-			line += "   |   Target: %s  %d/%d  [%s]" % [t.call(&"get_display_name"),
-				int(th.get(&"health")) if th else 0, int(th.get(&"max_health")) if th else 0,
-				ai.call(&"state_name") if ai else "?"]
+			line += "   |   Target AI: %s" % (ai.call(&"state_name") if ai else "?")
 	return line
 
 
@@ -73,5 +69,5 @@ func _process(delta: float) -> void:
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
 		_combat_line(),
 		"WASD move · Shift run · Space jump · LMB click-move · RMB orbit · wheel zoom",
-		"Click/tap monster = target + auto-attack · Tab nearest · Esc clear",
-		"1/2/3 quality LOW/MED/HIGH · F4 spawn-zone debug · F3 hide HUD"])
+		"Click/tap monster = target · Tab nearest · F attack · R walk/run · C status · Esc clear",
+		"1/2/3 quality LOW/MED/HIGH · F4 zone debug · F6 touch UI · F3 hide"])

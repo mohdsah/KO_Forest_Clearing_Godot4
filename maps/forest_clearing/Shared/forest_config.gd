@@ -117,10 +117,19 @@ static func create(requested_quality: int = AUTO, density_mult := 1.0, seed_valu
 	return c
 
 
+## Renderer actually in use (command-line / feature overrides included).
+static func current_rendering_method() -> String:
+	if RenderingServer.has_method(&"get_current_rendering_method"):
+		var m := str(RenderingServer.call(&"get_current_rendering_method"))
+		if m != "":
+			return m
+	return str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
+
+
 static func detect_quality() -> int:
 	if OS.has_feature("mobile") or OS.has_feature("web"):
 		return Quality.LOW
-	var method := str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
+	var method := current_rendering_method()
 	if method == "gl_compatibility":
 		return Quality.LOW
 	if method == "mobile":
@@ -131,7 +140,7 @@ static func detect_quality() -> int:
 static func is_forward_plus() -> bool:
 	if OS.has_feature("mobile"):
 		return false
-	return str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method")) == "forward_plus"
+	return current_rendering_method() == "forward_plus"
 
 
 static func quality_name(q: int) -> String:

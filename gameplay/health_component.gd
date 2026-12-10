@@ -11,6 +11,8 @@ signal health_changed(current: float, maximum: float)
 @export var regen_per_second := 0.0
 ## Seconds without taking damage before regeneration starts.
 @export var regen_delay := 6.0
+## V3: damage reduction. dealt = amount * 100 / (100 + defense). 0 = V2 behaviour.
+@export var defense := 0.0
 
 var health := 100.0
 var is_dead := false
@@ -39,6 +41,8 @@ func reset(new_max := -1.0) -> void:
 func take_damage(amount: float, source: Node = null) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
+	if defense > 0.0:
+		amount = maxf(1.0, amount * 100.0 / (100.0 + defense))
 	var dealt := minf(amount, health)
 	health -= dealt
 	_since_hit = 0.0

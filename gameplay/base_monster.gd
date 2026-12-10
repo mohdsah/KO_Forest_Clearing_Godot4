@@ -48,6 +48,10 @@ func setup_spawn(spawn_zone: Node3D, spawn_level: int, _manager: Node) -> void:
 	health.connect(&"died", _on_died)
 	label.position.y = (1.25 + stats.hover_height) * stats.model_size + 0.6
 	label.visibility_range_end = label_distance
+	# V3: no monster shadows on LOW quality (performance).
+	var forest := get_tree().get_first_node_in_group(&"forest_map")
+	if forest != null and forest.get(&"config") != null:
+		model.set(&"cast_shadows", int(forest.get(&"config").quality) > 0)
 	_update_label()
 
 
@@ -102,7 +106,9 @@ func _on_died(killer: Node) -> void:
 	label.visible = false
 	model.call(&"play_death")
 	if killer != null and is_instance_valid(killer):
-		var receiver: Node = killer if killer.has_method(&"add_experience") else killer.get_node_or_null(^"Combat")
+		var receiver: Node = killer if killer.has_method(&"add_experience") else killer.get_node_or_null(^"Attributes")
+		if receiver == null:
+			receiver = killer.get_node_or_null(^"Combat")
 		if receiver != null and receiver.has_method(&"add_experience"):
 			receiver.call(&"add_experience", stats.exp_reward)
 	died.emit(killer)

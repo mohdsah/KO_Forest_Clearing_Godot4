@@ -280,12 +280,17 @@ static func make_multimesh(mesh: Mesh, transforms: Array[Transform3D], customs :
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = customs.size() > 0
+	# V3 fix: with custom data but no instance colours, the Compatibility
+	# renderer multiplied the custom data into COLOR (black grass). Supplying
+	# explicit white instance colours keeps COLOR = vertex colour everywhere.
+	mm.use_colors = mm.use_custom_data
 	mm.mesh = mesh
 	mm.instance_count = transforms.size()
 	for i in transforms.size():
 		mm.set_instance_transform(i, transforms[i])
 		if mm.use_custom_data:
 			mm.set_instance_custom_data(i, customs[i])
+			mm.set_instance_color(i, Color.WHITE)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	return mmi
