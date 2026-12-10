@@ -1,28 +1,84 @@
 # Knight Online – Forest Clearing V4 (Godot 4.7)
 
-V4 adds classic target-based combat and four classes (Warrior, Rogue, Mage, Priest) with 12 skills, a central DamageCalculator, monster defence/status effects, a combat HUD (hotbar, cast bar, combat log, damage numbers), Android skill buttons and a class selection screen saved locally. See CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md and TEST_REPORT_V4.md (V3 90/90 + V4 130/130 automated checks in Godot 4.7.2). Screenshots: docs/V4_screenshots.png.
+A standalone single-player MMORPG prototype in the style of classic Knight Online, built in Godot 4.7 for **Android and low-end PCs**. You choose a class, then hunt monsters in a procedurally built forest clearing using classic target-based combat and skills. Everything (map, characters, monsters, equipment) is generated from code. There are no external art assets, no server and no online login.
 
-V3 added a reusable MMORPG player character: `characters/player/PlayerCharacter.tscn` with attributes, equipment, animation state machine, camera, HUD and Android touch controls. See CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md and TEST_REPORT_V3.md (90/90 automated checks in Godot 4.7.2). V2 history is in CHANGELOG.md.
+![V4 screenshots](docs/V4_screenshots.png)
 
-Run tests: `GODOT=/path/to/godot tests/run_tests.sh`
+## Quick start
 
-A fantasy forest clearing map in the style of classic Knight Online, with a third-person test knight and placeholder monsters so you can walk it straight away.
+1. Open `project.godot` in **Godot 4.7** (tested with 4.7.2) and press **F5**. The main scene is `res://demo/Main.tscn`.
+2. On the first run, pick a class on the **class selection screen**. Your choice, level, EXP and stat points are saved locally to `user://ko_forest_save.cfg`, so the screen is skipped next time. Use **Change class** in the status panel (C / STAT) to switch.
+3. Select a monster, attack it and use your three class skills.
 
-**Run it:** open `project.godot` in Godot 4.3 or newer and press F5. The main scene is `res://demo/Main.tscn`.
+## Versions
 
-| Input | Action |
-|---|---|
-| WASD / arrows, Shift, Space | Move, run, jump |
-| Left click | Click-to-move (KO style) |
-| Right-drag, mouse wheel | Orbit and zoom the camera |
-| Touch | Left half = virtual stick, right half = orbit |
-| Click / tap a monster | Select it as target (click/tap it again = walk to it and auto-attack) |
-| Tab / F / Esc | Cycle targets / attack the target (or the nearest monster) / clear the target |
-| 1 / 2 / 3 | Use hotbar skills 1–3 of your class |
-| R / C | Toggle walk/run / character status panel |
-| Touch | Joystick + ATK, 3 skill buttons around ATK, RUN, TGT and STAT (F6 shows them on desktop) |
-| F7 / F8 / F9 | Switch quality to LOW / MEDIUM / HIGH at runtime (moved from 1/2/3 in V4) |
-| F4 / F3 | Show spawn-zone debug rings / hide the HUD |
+| Version | Content | Docs |
+|---|---|---|
+| **V4** | Target combat, 4 classes, 12 skills, DamageCalculator, combat HUD, Android skill buttons, class selection + local save | CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md, TEST_REPORT_V4.md |
+| V3 | MMORPG player character: attributes, equipment sockets, animation state machine, camera, status panel, touch joystick | CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md, TEST_REPORT_V3.md |
+| V2 | Graphics upgrade, monster AI (IDLE/PATROL/ALERT/CHASE/ATTACK/RETURN/DEAD), spawn zones, respawn | CHANGELOG.md |
+| V1 | Forest Clearing map | CHANGELOG.md |
+
+## Controls
+
+| Desktop | Android / touch | Action |
+|---|---|---|
+| WASD / arrows, Shift, Space | Joystick (bottom left), RUN | Move, run, jump |
+| Left click on the ground | – | Click-to-move (KO style) |
+| Right-drag, mouse wheel | Drag on the right half | Orbit and zoom the camera |
+| Click a monster | Tap a monster | Select it as target |
+| Click the target again / F | ATK | Walk to the target and auto-attack (no target → nearest monster) |
+| Tab / Esc | TGT | Cycle targets / clear the target |
+| 1 / 2 / 3 | 3 skill buttons around ATK | Use class skills (cooldown shown on the button) |
+| R / C | STAT | Toggle walk/run / status panel (stat points, Change class) |
+| F7 / F8 / F9 | – | Quality LOW / MEDIUM / HIGH (moved from 1/2/3 in V4) |
+| F6 / F4 / F3 | – | Show touch UI on desktop / spawn-zone debug rings / hide debug overlay |
+
+On touch screens the debug overlay is compact (quality + FPS only).
+
+## Classes
+
+| Class | Role | Level 1 HP / MP | Strength |
+|---|---|---|---|
+| **Warrior** | Melee tank | 380 / 46 | Highest HP, defence and physical attack |
+| **Rogue** | Fast assassin | 190 / 72 | Fastest attacks and movement, highest crit and evasion |
+| **Mage** | Ranged magic | 144 / 407 | Highest magic power and MP, but fragile |
+| **Priest** | Healer / support | 265 / 208 | Heals and defence buff, holy magic damage |
+
+Class data lives in `characters/attributes/classes/*.tres` (base attributes, growth, HP/MP/attack/magic/defence/crit/evasion formulas, attack speed, range, starting equipment, skills). Tune these without touching code.
+
+## Skills
+
+| Class | Skill | MP | Cooldown | Cast | Range | Effect |
+|---|---|---|---|---|---|---|
+| Warrior | Power Strike | 12 | 6 s | – | 2.8 m | Heavy hit, 220 % attack |
+| Warrior | Sword Slash | 6 | 2.5 s | – | 2.8 m | 140 % attack, +10 % crit |
+| Warrior | Defensive Stance | 15 | 25 s | – | self | Defence ×1.6 for 12 s |
+| Rogue | Quick Strike | 5 | 1.5 s | – | 2.8 m | Fast 115 % hit |
+| Rogue | Critical Shot | 14 | 7 s | – | 12 m | Ranged projectile, 160 %, +50 % crit |
+| Rogue | Evasion | 12 | 30 s | – | self | +35 % evasion for 8 s |
+| Mage | Fireball | 18 | 4 s | 0.8 s | 16 m | 160 % magic + burn for 3 s |
+| Mage | Ice Bolt | 14 | 5 s | 0.5 s | 16 m | 120 % magic, slows 50 % for 4 s |
+| Mage | Lightning Strike | 26 | 9 s | 1.2 s | 14 m | 240 % magic, stuns 1 s |
+| Priest | Heal | 20 | 4 s | 1.0 s | self | Heals 40 + 2 × magic power |
+| Priest | Protection | 18 | 30 s | – | self | +20 defence for 30 s |
+| Priest | Holy Attack | 12 | 3 s | 0.4 s | 12 m | 130 % holy magic damage |
+
+Skills are `.tres` files in `characters/skills/data/`. Moving cancels a cast. MP and cooldown are spent only when the skill fires.
+
+## Combat rules
+
+- You need a valid, living target in range. Clear messages appear otherwise ("Select a target first", "Target out of range", "Not enough MP", …).
+- Basic-attack damage lands at the hit point of the swing, not when you press the button. Auto-attack stops when the target dies.
+- **DamageCalculator** (`characters/combat/damage_calculator.gd`) is the single formula for player attacks, skills and monster attacks:
+  - Physical damage uses attack; magic damage uses magic power.
+  - Defence reduces damage by `100 / (100 + defence)`.
+  - Each level of difference changes damage by ±3 % (limited to 0.7–1.3).
+  - Critical hits do ×1.75 damage. All damage varies by ±10 %.
+  - Physical attacks can miss: 5 % base chance, plus the defender's evasion, plus extra for a higher-level defender.
+  - Every hit deals at least 1 damage, and invalid values (NaN, negative numbers) are guarded against.
+- Monsters have defence, evasion and crit chance per type, and can be burned, slowed or stunned. Killing one gives EXP exactly once; it then respawns through its spawn zone.
+- When you die, you respawn with full HP/MP and your buffs are cleared. HP and MP regenerate over time.
 
 ## Map layout (200 × 200 m)
 
@@ -30,7 +86,7 @@ A fantasy forest clearing map in the style of classic Knight Online, with a thir
 - **Tree line:** starts at r ≈ 30 m. It mixes broadleaf trees and pines, with more pines further out, and has small glades inside.
 - **Trails:** four winding trails lead out of the arena to `ZoneExits/Exit_*` markers, which you can use for portals to other zones.
 - **Edges:** the ground rises gently toward the forest edge. Rim hills plus an invisible ring wall at r = 76 m keep players inside.
-- **Spawn zones:** there are 6 (4 at the forest edge for solo hunting, 2 deeper party zones). Each has 3 spawn points behind trees, bushes or rocks, so monsters come out of cover into the clearing.
+- **Spawn zones:** there are 8 (kekoon, bandicoot, wolf, bulture, silan for solo hunting; werewolf, gavolt and lycan party zones deeper in). Each has 3 spawn points behind trees, bushes or rocks, so monsters come out of cover into the clearing.
 - **Player spawns:** `Spawn_Karus` and `Spawn_ElMorad` sit at opposite trail entrances for PvP, plus 4 neutral spawns.
 - **Landmarks:** an Ancient Oak and an Elder Pine, which are hand-placeable hero trees.
 
@@ -52,7 +108,20 @@ maps/forest_clearing/
                             mesh builders, foliage/grass shaders + materials
 gameplay/                   V2: HealthComponent, MonsterStats (+ stats/*.tres), MonsterDatabase,
                             MonsterAI (state machine), BaseMonster.tscn, CreatureModel + GPU-animated meshes
-demo/                       Main.tscn, TestPlayer (knight model + player_combat.gd), debug HUD
+characters/
+  player/                   PlayerCharacter.tscn (V3 controller, camera rig)
+  attributes/               CharacterAttributes, CharacterClassData + classes/*.tres
+  classes/                  CharacterClassManager (applies a class)
+  combat/                   CombatManager, DamageCalculator, CombatFeedback (damage numbers, log)
+  skills/                   SkillManager, SkillData, SkillProjectile + data/*.tres (12 skills)
+  equipment/, animation/    V3 equipment sockets/items and animation state machine
+  save/                     SaveManager (user://ko_forest_save.cfg)
+ui/
+  hud/                      CharacterHUD (bars, target frame, hotbar, cast bar, combat log), SkillSlot
+  touch/                    Joystick, ATK, skill buttons, RUN, TGT, STAT
+  class_select/             ClassSelect.tscn
+demo/                       Main.tscn (map + player + HUD + touch + CombatFeedback), debug overlay
+tests/                      v3_test_runner.gd, v4_test_runner.gd, run_tests.sh, screenshot.gd
 ```
 
 All geometry is generated from code with SurfaceTool, so no art assets are needed. The map also builds inside the editor (ForestMap → *Editor Preview*). After moving a spawn zone or hero prop, tick **Rebuild Now** in the Inspector.
@@ -77,7 +146,7 @@ func _on_map_ready():
   - `is_within_leash(pos)`
   - `monster_type`, `level_min` / `level_max`, `max_alive`, `respawn_time`, `party_zone`
 - **Your own server spawner:** leave `monster_scenes` empty and connect `spawn_requested(zone, transform, level)`. Then call `register_external_monster(m, zone)` so the respawn timers still work.
-- **Multiplayer:** the layout is fully deterministic from `map_seed`. Everything with collision (trees in the playable area, rocks, logs, terrain) is placed independently of the quality setting. A LOW Android client therefore collides with exactly the same world as a HIGH PC client, and no geometry is sent over the network. Spawning is server-authoritative when a multiplayer peer is active.
+- **Multiplayer (not implemented in this project; notes for future use):** the layout is fully deterministic from `map_seed`. Everything with collision (trees in the playable area, rocks, logs, terrain) is placed independently of the quality setting. A LOW Android client therefore collides with exactly the same world as a HIGH PC client, and no geometry is sent over the network. Spawning is server-authoritative when a multiplayer peer is active.
 
 ## Performance
 
@@ -108,3 +177,24 @@ The default is AUTO, which picks LOW on mobile/web and otherwise goes by the ren
 - **Sun angle:** set it in `Environment` (sun_elevation / sun_azimuth).
 - **Layout:** arena radius, trails and rock formations are in `Shared/map_layout.gd`.
 - **Spawn zones:** drag them in `MonsterSpawns.tscn`, or duplicate `MonsterSpawnZone.tscn`. Then use Rebuild Now.
+
+## Tests
+
+```bash
+GODOT=/path/to/Godot_v4.7.2 tests/run_tests.sh
+```
+
+This runs the V3 suite (90 checks) and the V4 suite (130 checks) headless. The run fails on any FAIL line **or** any engine/script error. Last result: **V3 90/90, V4 130/130, 0 errors**. `tests/screenshot.gd` renders screenshots (needs a display, or Xvfb with Mesa).
+
+The project was also run by hand on an Android phone, at about 45 FPS on LOW quality. Automated tests used only the Compatibility renderer; the Mobile and Forward+ renderers were not tested automatically. See TEST_REPORT_V4.md.
+
+## Known limitations
+
+- Single-player only: no multiplayer, party or chat. The Priest's Heal and Protection target yourself.
+- No loot, inventory drops or skill levelling yet.
+- Skills reuse the attack animation. There are no unique per-skill animations.
+- Balance is first-pass. Several monsters attacking a level-1 Mage together can kill it.
+
+## Independence
+
+This is an independent project. It does not use or connect to any external game server, and contains no third-party game client code or assets.
