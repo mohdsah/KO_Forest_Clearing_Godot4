@@ -4,6 +4,8 @@ extends CanvasLayer
 var _forest   # ForestMap
 var _label: Label
 var _accum := 0.0
+## Compact = FPS/quality only (default on touch devices; follows the touch UI).
+var compact := false
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_label.add_theme_color_override(&"font_color", Color(0.96, 0.9, 0.75))
 	panel.add_child(_label)
 	add_child(panel)
+	compact = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 
 
 func bind(forest: Node) -> void:
@@ -61,16 +64,20 @@ func _process(delta: float) -> void:
 		q = ForestConfig.quality_name(_forest.config.quality)
 		if _forest.is_map_ready:
 			ready_text = "ready"
-	_label.text = "\n".join([
+	var lines := [
 		"Forest Clearing  |  quality %s  |  map %s" % [q, ready_text],
 		"FPS %d   draw calls %d   primitives %dk" % [
 			Engine.get_frames_per_second(),
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
-		_combat_line(),
-		"WASD move · Shift run · Space jump",
-		"LMB click-move · RMB orbit · wheel zoom",
-		"Click monster = target (again = attack)",
-		"Tab cycle · F attack · 1/2/3 skills",
-		"R walk/run · C status · F6 touch UI",
-		"F7/F8/F9 quality · F4 zones · F3 hide"])
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)]]
+	# On touch screens the keyboard help is useless and would cover the STAT
+	# button, so only the quality/FPS lines are shown there.
+	if not compact:
+		lines.append_array([_combat_line(),
+			"WASD move · Shift run · Space jump",
+			"LMB click-move · RMB orbit · wheel zoom",
+			"Click monster = target (again = attack)",
+			"Tab cycle · F attack · 1/2/3 skills",
+			"R walk/run · C status · F6 touch UI",
+			"F7/F8/F9 quality · F4 zones · F3 hide"])
+	_label.text = "\n".join(lines)

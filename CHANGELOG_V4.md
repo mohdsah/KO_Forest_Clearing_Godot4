@@ -29,3 +29,7 @@ Built on V3 (commit 2a0e29c). Independent project: no RenegadesKO code, assets o
 ## Preserved
 - V1/V2 forest map, navmesh, spawn zones, monster AI states (IDLE/PATROL/ALERT/CHASE/ATTACK/RETURN/DEAD), respawn, LOW/MED/HIGH quality.
 - V3 character, equipment sockets, animation state machine, camera, status panel, joystick — V3 test suite still 90/90.
+
+## V4.1 fixes (after first Android test)
+- Monster attack finishing after the player died no longer logs "hits you for 0"; the monster drops the dead target. Misses are logged ("X misses you").
+- Debug overlay is compact (quality + FPS) on touch devices so it no longer covers the STAT button; F6 switches compact/full together with the touch UI.

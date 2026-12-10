@@ -9,9 +9,11 @@
 | Suite | Result | Engine/script errors |
 |---|---|---|
 | V3 (map, monsters, character, equipment, animation, camera, touch, HUD) | **90/90 PASS** | 0 |
-| V4 (classes, combat, damage, skills, monsters, death/regen, input, HUD, compatibility) | **127/127 PASS** | 0 |
+| V4 (classes, combat, damage, skills, monsters, death/regen, input, HUD, compatibility) | **130/130 PASS** | 0 |
 
 Stability: after the last test-logic fix, the full V3 + V4 run was executed 6 times, all passing with 0 errors (4 runs with 123 V4 checks, then 2 runs with 127 after the class-preview checks were added). The final run was made after the last code change.
+
+Fixes after the first Android run (user screenshot, 45 FPS on LOW): monster hits landing on a dead player were logged as "hits you for 0" (now dropped, misses are logged as "misses you"); the debug overlay covered the STAT button on touch screens (now compact: quality + FPS only). Both have tests. Re-run: V3 90/90, V4 130/130, 0 errors.
 
 Issues found and fixed during testing:
 - Target indicator stayed visible after clearing the target → fixed in CombatManager.
@@ -81,9 +83,9 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [Attack] attack in range starts
 - [Attack] immediate second attack blocked by cooldown
 - [Attack] damage not applied before the hit point
-- [Attack] damage resolved at the swing hit point (~0.2 s)  ([[12, 73.0529027779897]])
+- [Attack] damage resolved at the swing hit point (~0.2 s)  ([[12, 61.8120192639033]])
 - [Attack] attack possible again after cooldown (1.14s)
-- [Attack] auto-attack kills the monster  (15 frames)
+- [Attack] auto-attack kills the monster  (85 frames)
 - [Attack] attacking stops when target dies (target cleared)
 - [Attack] monster AI in DEAD state
 - [EXP] kill reward granted exactly once (18 EXP)  (gained 18)
@@ -93,7 +95,7 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [Skill] MP consumed (6)  (54.0 -> 48.0)
 - [Skill] cooldown started
 - [Skill] reuse during cooldown -> 'cooldown'
-- [Skill] physical skill damage applied (or a logged miss)  (dealt 82.8)
+- [Skill] physical skill damage applied (or a logged miss)  (dealt 96.0)
 - [Skill] cooldown expires (2.5 s)
 - [Skill] not enough MP -> 'no_mp'
 - [Skill] Defensive Stance (self buff) activates
@@ -104,7 +106,7 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [Skill] MP not spent until the cast completes
 - [Skill] cast bar visible while casting
 - [Skill] Fireball: 18 MP spent when the cast completes  (drop 17.8)
-- [Skill] Fireball: projectile hit -> magic damage  (2000 -> 1815)
+- [Skill] Fireball: projectile hit -> magic damage  (2000 -> 1808)
 - [Skill] Fireball: target burning
 - [Skill] burn deals damage over time
 - [Skill] Ice Bolt casts
@@ -121,11 +123,11 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [Skill] Holy Attack deals magic damage
 - [Skill] Rogue Evasion buff: +35% evasion
 - [Skill] Critical Shot from 9 m (ranged)
-- [Skill] Critical Shot projectile resolves on arrival (damage or miss)  ([158.984782055692])
-- [Monster] monster attacks the player (DamageCalculator)  (after 30 frames)
+- [Skill] Critical Shot projectile resolves on arrival (damage or miss)  ([165.505683516063])
+- [Monster] monster attacks the player (DamageCalculator)  (after 65 frames)
 - [Monster] monster hit reported in combat log
 - [Monster] monster AI in a combat state  (Attack)
-- [Monster] monster has defence and level in combat stats  ({ "level": 6, "attack": 14.5, "magic_power": 14.5, "defense": 11.5, "magic_defense": 6.9, "crit_chance": 0.05, "evasion": 0.04 })
+- [Monster] monster has defence and level in combat stats  ({ "level": 7, "attack": 16.0, "magic_power": 16.0, "defense": 13.0, "magic_defense": 7.8, "crit_chance": 0.05, "evasion": 0.04 })
 - [Monster] player kills the monster  (85 frames)
 - [Monster] dead monster leaves the zone population
 - [Monster] dead monster stops colliding / being targetable
@@ -133,6 +135,7 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [Player] player dies
 - [Player] skills blocked while dead
 - [Player] basic attack blocked while dead
+- [Monster] hit landing on a dead player: no '0 damage' log, target dropped
 - [Player] respawns with full HP/MP, buffs cleared
 - [Player] MP regenerates
 - [Player] HP regenerates after the delay
@@ -152,6 +155,8 @@ Rendering check: `tests/screenshot.gd` rendered under Xvfb with the Compatibilit
 - [HUD] combat log lists the skill
 - [HUD] notification for invalid use
 - [HUD] HP / MP / EXP / level shown
+- [HUD] compact debug overlay (touch) shows only quality/FPS lines
+- [HUD] full debug overlay on desktop includes key help
 - [Compat] V2 map: trees, navmesh, spawn zones
 - [Compat] V3 character nodes intact
 - [Compat] V3 equipment sockets intact

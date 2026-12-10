@@ -1,6 +1,6 @@
 # Knight Online – Forest Clearing V4 (Godot 4.7)
 
-V4 adds classic target-based combat and four classes (Warrior, Rogue, Mage, Priest) with 12 skills, a central DamageCalculator, monster defence/status effects, a combat HUD (hotbar, cast bar, combat log, damage numbers), Android skill buttons and a class selection screen saved locally. See CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md and TEST_REPORT_V4.md (V3 90/90 + V4 127/127 automated checks in Godot 4.7.2). Screenshots: docs/V4_screenshots.png.
+V4 adds classic target-based combat and four classes (Warrior, Rogue, Mage, Priest) with 12 skills, a central DamageCalculator, monster defence/status effects, a combat HUD (hotbar, cast bar, combat log, damage numbers), Android skill buttons and a class selection screen saved locally. See CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md and TEST_REPORT_V4.md (V3 90/90 + V4 130/130 automated checks in Godot 4.7.2). Screenshots: docs/V4_screenshots.png.
 
 V3 added a reusable MMORPG player character: `characters/player/PlayerCharacter.tscn` with attributes, equipment, animation state machine, camera, HUD and Android touch controls. See CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md and TEST_REPORT_V3.md (90/90 automated checks in Godot 4.7.2). V2 history is in CHANGELOG.md.
 

@@ -115,4 +115,5 @@ func _unhandled_input(event: InputEvent) -> void:
 				forest.get_spawn_manager().call(&"set_debug_visible", _debug_zones)
 			KEY_F6:
 				touch.call(&"set_shown", not touch.visible)
+				debug_hud.set(&"compact", touch.visible)
 		_apply_quality_to_player()

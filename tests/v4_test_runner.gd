@@ -497,6 +497,12 @@ func _test_player_death_regen() -> void:
 	check("Player", "player dies", attrs.call("is_dead") and player.get_node("Animator").call("state_name") == "Death")
 	check("Player", "skills blocked while dead", skills.call("use_slot", 2) == "dead")
 	check("Player", "basic attack blocked while dead", combat.call("perform_attack") == "dead")
+	var ai_m: Node3D = _monsters("wolf", player.global_position)[0]
+	var ai: Node = ai_m.get_node("AI")
+	ai.set("target", player)
+	var log_before: String = hud.call("log_text")
+	ai.call("_land_hit")
+	check("Monster", "hit landing on a dead player: no '0 damage' log, target dropped", ai.get("target") == null and not String(hud.call("log_text")).contains("for 0") and hud.call("log_text") == log_before)
 	await frames(260)
 	check("Player", "respawns with full HP/MP, buffs cleared", not attrs.call("is_dead") and is_equal_approx(float(attrs.call("get_hp")), float(attrs.get("max_hp"))) and attrs.get("modifiers").is_empty())
 	attrs.call("use_mp", 20.0)
@@ -606,6 +612,14 @@ func _test_hud() -> void:
 
 func _test_compat() -> void:
 	await _reset("warrior")
+	var dbg: Node = main.get_node("DebugHUD")
+	dbg.set("compact", true)
+	await frames(20)
+	var dl: Label = dbg.get("_label")
+	check("HUD", "compact debug overlay (touch) shows only quality/FPS lines", dl.text.split("\n").size() == 2 and dl.text.contains("FPS"))
+	dbg.set("compact", false)
+	await frames(20)
+	check("HUD", "full debug overlay on desktop includes key help", dl.text.contains("F7/F8/F9"))
 	check("Compat", "V2 map: trees, navmesh, spawn zones", int(forest.get_node("Trees").get("tree_count")) > 500 and forest.is_map_ready and forest.get_spawn_manager().call("get_zones").size() == 8)
 	check("Compat", "V3 character nodes intact", player.has_node("Model") and player.has_node("Equipment") and player.has_node("Animator") and player.has_node("CameraRig"))
 	check("Compat", "V3 equipment sockets intact", player.get_node("Model").call("get_socket", "RightHand").get_child_count() == 1)

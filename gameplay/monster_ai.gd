@@ -199,6 +199,11 @@ func _update_attack(delta: float) -> void:
 ## V4: monster hits go through the shared DamageCalculator (defence, miss,
 ## crit, level difference). Players expose Attributes.get_combat_stats().
 func _land_hit() -> void:
+	# The target may have died (or respawned) during the wind-up.
+	var th := target.get_node_or_null(^"Health") if is_instance_valid(target) else null
+	if target == null or not is_instance_valid(target) or (th != null and th.get(&"is_dead")):
+		_lose_target()
+		return
 	var mine: Dictionary = body.call(&"get_combat_stats") if body.has_method(&"get_combat_stats") else {"level": level, "attack": stats.damage_at(level)}
 	var attrs := target.get_node_or_null(^"Attributes")
 	var theirs: Dictionary = attrs.call(&"get_combat_stats") if attrs != null else {"level": 1}
@@ -208,14 +213,16 @@ func _land_hit() -> void:
 		attack_missed.emit(target)
 		if fb != null:
 			fb.call(&"show_text", target.global_position + Vector3.UP * 2.0, "MISS", Color(0.8, 0.8, 0.8))
+			fb.call(&"log_line", "%s misses you" % stats.display_name, Color(0.75, 0.75, 0.75))
 		return
 	var dmg: float = res["amount"]
-	var th := target.get_node_or_null(^"Health")
 	var dealt := dmg
 	if th != null:
 		dealt = th.call(&"take_damage", dmg, body, true)
 	elif target.has_method(&"take_damage"):
 		target.call(&"take_damage", dmg, body)
+	if dealt <= 0.0:
+		return
 	if fb != null:
 		fb.call(&"show_damage", target.global_position + Vector3.UP * 2.0, dealt, res["crit"], Color(1.0, 0.3, 0.25))
 		fb.call(&"log_line", "%s hits you for %d%s" % [stats.display_name, int(round(dealt)), " (critical)" if res["crit"] else ""], Color(1.0, 0.5, 0.45))
