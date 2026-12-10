@@ -1,0 +1,170 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/monster_spawn_manager.gd" id="1"]
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/monster_spawn_zone.gd" id="2"]
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/monster_spawn_point.gd" id="3"]
+
+[node name="MonsterSpawnPoints" type="Node3D"]
+script = ExtResource("1")
+
+[node name="KekoonNest" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.62, 0, 33.54)
+script = ExtResource("2")
+zone_id = "KekoonNest"
+monster_type = "kekoon"
+level_min = 3
+level_max = 6
+max_alive = 4
+respawn_time = 12.0
+patrol_radius = 8.0
+leash_radius = 20.0
+tree_clear_radius = 5.0
+cover = 1
+party_zone = false
+
+[node name="SpawnA" type="Marker3D" parent="KekoonNest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.07, 0, 2.88)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="KekoonNest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 0, 6.35)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="KekoonNest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.64, 0, 8.80)
+script = ExtResource("3")
+
+[node name="BandicootBurrow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.53, 0, 15.65)
+script = ExtResource("2")
+zone_id = "BandicootBurrow"
+monster_type = "bandicoot"
+level_min = 1
+level_max = 4
+max_alive = 5
+respawn_time = 10.0
+patrol_radius = 8.0
+leash_radius = 20.0
+tree_clear_radius = 5.0
+cover = 2
+party_zone = false
+
+[node name="SpawnA" type="Marker3D" parent="BandicootBurrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.87, 0, 9.07)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="BandicootBurrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.34, 0, 2.96)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="BandicootBurrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.80, 0, -3.63)
+script = ExtResource("3")
+
+[node name="WolfDen" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.67, 0, -33.52)
+script = ExtResource("2")
+zone_id = "WolfDen"
+monster_type = "wolf"
+level_min = 6
+level_max = 9
+max_alive = 4
+respawn_time = 15.0
+patrol_radius = 8.0
+leash_radius = 20.0
+tree_clear_radius = 5.0
+cover = 0
+party_zone = false
+
+[node name="SpawnA" type="Marker3D" parent="WolfDen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.08, 0, -2.86)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="WolfDen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.97, 0, -6.34)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="WolfDen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.62, 0, -8.80)
+script = ExtResource("3")
+
+[node name="BultureRoost" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.50, 0, -15.70)
+script = ExtResource("2")
+zone_id = "BultureRoost"
+monster_type = "bulture"
+level_min = 4
+level_max = 7
+max_alive = 4
+respawn_time = 15.0
+patrol_radius = 8.0
+leash_radius = 20.0
+tree_clear_radius = 5.0
+cover = 0
+party_zone = false
+
+[node name="SpawnA" type="Marker3D" parent="BultureRoost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.86, 0, -9.08)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="BultureRoost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.34, 0, -2.97)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="BultureRoost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.80, 0, 3.62)
+script = ExtResource("3")
+
+[node name="WerewolfHollow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.96, 0, 42.07)
+script = ExtResource("2")
+zone_id = "WerewolfHollow"
+monster_type = "werewolf"
+level_min = 10
+level_max = 14
+max_alive = 3
+respawn_time = 30.0
+patrol_radius = 9.0
+leash_radius = 24.0
+tree_clear_radius = 6.0
+cover = 0
+party_zone = true
+
+[node name="SpawnA" type="Marker3D" parent="WerewolfHollow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.63, 0, -1.97)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="WerewolfHollow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62, 0, 5.26)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="WerewolfHollow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 0, 11.28)
+script = ExtResource("3")
+
+[node name="GavoltRidge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.37, 0, -41.22)
+script = ExtResource("2")
+zone_id = "GavoltRidge"
+monster_type = "gavolt"
+level_min = 8
+level_max = 12
+max_alive = 3
+respawn_time = 25.0
+patrol_radius = 9.0
+leash_radius = 24.0
+tree_clear_radius = 6.0
+cover = 2
+party_zone = true
+
+[node name="SpawnA" type="Marker3D" parent="GavoltRidge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.64, 0, 2.57)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="GavoltRidge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.83, 0, -5.06)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="GavoltRidge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.10, 0, -11.51)
+script = ExtResource("3")

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://maps/forest_clearing/Shared/grass.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/wind_strength = 0.22
+shader_parameter/wind_speed = 1.6
+shader_parameter/wind_direction = Vector2(1, 0.35)
+shader_parameter/gust_scale = 0.06
+shader_parameter/normal_flatten = 0.7
+shader_parameter/root_darkness = 0.5
+shader_parameter/backlight_color = Color(0.24, 0.3, 0.06, 1)

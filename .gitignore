@@ -1,0 +1,11 @@
+# Godot 4 cache / imports
+.godot/
+*.translation
+export_presets.cfg
+# Android build
+android/
+*.apk
+*.aab
+# OS
+.DS_Store
+Thumbs.db

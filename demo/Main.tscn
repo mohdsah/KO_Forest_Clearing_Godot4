@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://demo/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/ForestMap.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://demo/TestPlayer.tscn" id="3"]
+[ext_resource type="Script" path="res://demo/debug_hud.gd" id="4"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="ForestMap" parent="." instance=ExtResource("2")]
+
+[node name="TestPlayer" parent="." instance=ExtResource("3")]
+
+[node name="DebugHUD" type="CanvasLayer" parent="."]
+script = ExtResource("4")

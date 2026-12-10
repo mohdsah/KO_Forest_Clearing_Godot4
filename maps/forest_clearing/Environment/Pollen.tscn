@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="Curve" id="FadeCurve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="FadeTexture"]
+curve = SubResource("FadeCurve")
+
+[sub_resource type="ParticleProcessMaterial" id="PollenProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(22, 1.6, 22)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+gravity = Vector3(0.04, 0.03, 0.02)
+scale_min = 0.6
+scale_max = 1.4
+scale_curve = SubResource("FadeTexture")
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+turbulence_noise_scale = 6.0
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+
+[sub_resource type="StandardMaterial3D" id="PollenMaterial"]
+albedo_color = Color(1, 0.93, 0.62, 1)
+emission_enabled = true
+emission = Color(1, 0.84, 0.45, 1)
+emission_energy_multiplier = 3.0
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="PollenQuad"]
+material = SubResource("PollenMaterial")
+size = Vector2(0.035, 0.035)
+
+[node name="Pollen" type="GPUParticles3D"]
+cast_shadow = 0
+amount = 60
+lifetime = 10.0
+preprocess = 10.0
+local_coords = false
+visibility_aabb = AABB(-25, -4, -25, 50, 10, 50)
+process_material = SubResource("PollenProcess")
+draw_pass_1 = SubResource("PollenQuad")

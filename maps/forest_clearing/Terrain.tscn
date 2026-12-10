@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/forest_clearing/terrain.gd" id="1"]
+[ext_resource type="Shader" path="res://maps/forest_clearing/terrain.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="TerrainMaterial"]
+shader = ExtResource("2")
+shader_parameter/grass_light = Color(0.36, 0.47, 0.15, 1)
+shader_parameter/grass_dark = Color(0.19, 0.3, 0.09, 1)
+shader_parameter/forest_floor = Color(0.22, 0.18, 0.1, 1)
+shader_parameter/moss_color = Color(0.17, 0.27, 0.08, 1)
+shader_parameter/dirt_color = Color(0.45, 0.35, 0.22, 1)
+shader_parameter/dirt_dark = Color(0.3, 0.22, 0.14, 1)
+shader_parameter/rock_color = Color(0.4, 0.38, 0.34, 1)
+shader_parameter/detail_strength = 0.18
+
+[node name="Terrain" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("TerrainMaterial")
+
+[node name="HeightCollision" type="CollisionShape3D" parent="."]
+
+[node name="BoundaryWall" type="StaticBody3D" parent="."]
+collision_mask = 0

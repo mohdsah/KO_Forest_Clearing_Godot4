@@ -1,0 +1,77 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://maps/forest_clearing/forest_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Environment/ForestEnvironment.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Terrain.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Trees/ForestTrees.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Rocks/Rocks.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Vegetation/Vegetation.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Grass/Grass.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/MonsterSpawnPoints/MonsterSpawns.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Navigation/ForestNavigation.tscn" id="9"]
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/combat_zone.gd" id="10"]
+
+[node name="ForestMap" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" parent="." instance=ExtResource("2")]
+
+[node name="Terrain" parent="." instance=ExtResource("3")]
+
+[node name="Trees" parent="." instance=ExtResource("4")]
+
+[node name="Rocks" parent="." instance=ExtResource("5")]
+
+[node name="Vegetation" parent="." instance=ExtResource("6")]
+
+[node name="Grass" parent="." instance=ExtResource("7")]
+
+[node name="MonsterSpawnPoints" parent="." instance=ExtResource("8")]
+
+[node name="Navigation" parent="." instance=ExtResource("9")]
+
+[node name="CombatZones" type="Node3D" parent="."]
+
+[node name="Arena" type="Area3D" parent="CombatZones"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("10")
+zone_name = "Forest Clearing Arena"
+radius = 25.0
+height = 14.0
+pvp_enabled = false
+
+[node name="PlayerSpawns" type="Node3D" parent="."]
+
+[node name="Spawn_Karus" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.92, 0, 9.56)
+
+[node name="Spawn_ElMorad" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.18, 0, -6.10)
+
+[node name="Spawn_Neutral_0" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.54, 0, 3.54)
+
+[node name="Spawn_Neutral_1" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.54, 0, 3.54)
+
+[node name="Spawn_Neutral_2" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.54, 0, -3.54)
+
+[node name="Spawn_Neutral_3" type="Marker3D" parent="PlayerSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.54, 0, -3.54)
+
+[node name="ZoneExits" type="Node3D" parent="."]
+
+[node name="Exit_East" type="Marker3D" parent="ZoneExits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.69, 0, 27.14)
+
+[node name="Exit_North" type="Marker3D" parent="ZoneExits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.49, 0, 71.37)
+
+[node name="Exit_West" type="Marker3D" parent="ZoneExits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.50, 0, -22.16)
+
+[node name="Exit_South" type="Marker3D" parent="ZoneExits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.54, 0, -60.82)

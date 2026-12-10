@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://maps/forest_clearing/Trees/forest_tree.gd" id="1"]
+
+[node name="BroadleafTree" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")
+tree_type = 0
+size_scale = 1.4

@@ -1,0 +1,198 @@
+@tool
+class_name MapLayout
+extends RefCounted
+## Deterministic description of the Forest Clearing map.
+##
+## Every generator (terrain, trees, grass, rocks, navigation) and every gameplay
+## system samples THIS file, so server and clients agree on the same world
+## without sending geometry over the network.
+##
+## Coordinate convention: x = r * cos(angle), z = r * sin(angle), origin = arena centre.
+
+const NAV_GROUP := &"forest_nav_source"
+
+const MAP_SIZE := 200.0
+const HALF_SIZE := 100.0
+const GRID_RES := 201                 # 1 m height samples (matches HeightMapShape3D)
+
+const CLEARING_RADIUS := 25.0         # flat combat arena -> 50 m diameter
+const FOREST_INNER := 30.0            # first tree line
+const PLAYABLE_RADIUS := 76.0         # invisible boundary wall
+const FOREST_OUTER := 96.0            # backdrop trees (visual only)
+const PATH_WIDTH := 4.0
+const PATH_ANGLES: Array[float] = [0.35, 1.92, 3.49, 5.06]
+
+## Rock formations: [angle, distance, size]. Two small ones sit inside the arena
+## as light tactical cover; the rest frame the monster spawn areas.
+const ROCK_FORMATIONS := [
+	[0.95, 33.5, 1.2], [1.40, 40.0, 1.0], [2.45, 34.0, 1.4], [3.05, 44.0, 0.9],
+	[4.00, 33.0, 1.1], [4.60, 41.0, 1.3], [5.60, 34.0, 1.0], [6.10, 46.0, 0.9],
+	[2.60, 21.0, 0.65], [5.55, 20.0, 0.6],
+]
+
+static var _macro: FastNoiseLite
+static var _micro: FastNoiseLite
+static var _patch: FastNoiseLite
+static var _grid := PackedFloat32Array()
+
+
+# --------------------------------------------------------------------- noise
+static func _get_macro() -> FastNoiseLite:
+	if _macro == null:
+		_macro = FastNoiseLite.new()
+		_macro.seed = 1337
+		_macro.frequency = 0.018
+		_macro.fractal_octaves = 3
+	return _macro
+
+
+static func _get_micro() -> FastNoiseLite:
+	if _micro == null:
+		_micro = FastNoiseLite.new()
+		_micro.seed = 4242
+		_micro.frequency = 0.15
+		_micro.fractal_octaves = 2
+	return _micro
+
+
+static func _get_patch() -> FastNoiseLite:
+	if _patch == null:
+		_patch = FastNoiseLite.new()
+		_patch.seed = 909
+		_patch.frequency = 0.045
+		_patch.fractal_octaves = 2
+	return _patch
+
+
+# ------------------------------------------------------------------- terrain
+## Analytic height. Use sample_height() at runtime: it is cached and matches collision.
+static func height(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	var n := _get_macro().get_noise_2d(x, z)
+	var d := _get_micro().get_noise_2d(x, z)
+	var edge := smoothstep(CLEARING_RADIUS + 2.0, PLAYABLE_RADIUS + 6.0, r)
+	var h := d * 0.12                                     # micro undulation everywhere
+	h += edge * (1.4 + n * 2.4)                           # rolling forest floor
+	h += smoothstep(PLAYABLE_RADIUS - 4.0, FOREST_OUTER, r) * 9.0   # rim hills = natural boundary
+	var p := path_weight(x, z)
+	h = lerpf(h, h * 0.6 + d * 0.05, p * 0.8)             # trails sit slightly sunken
+	return h
+
+
+static func _ensure_grid() -> void:
+	if _grid.size() == GRID_RES * GRID_RES:
+		return
+	_grid.resize(GRID_RES * GRID_RES)
+	for iz in GRID_RES:
+		for ix in GRID_RES:
+			_grid[iz * GRID_RES + ix] = height(-HALF_SIZE + ix, -HALF_SIZE + iz)
+
+
+## 1 m height grid, row-major (index = z * GRID_RES + x). Same data as the collision shape.
+static func get_height_grid() -> PackedFloat32Array:
+	_ensure_grid()
+	return _grid
+
+
+## Fast bilinear ground height; matches the physics heightmap.
+static func sample_height(x: float, z: float) -> float:
+	_ensure_grid()
+	var fx := clampf(x + HALF_SIZE, 0.0, GRID_RES - 1.001)
+	var fz := clampf(z + HALF_SIZE, 0.0, GRID_RES - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var i := iz * GRID_RES + ix
+	var a := lerpf(_grid[i], _grid[i + 1], tx)
+	var b := lerpf(_grid[i + GRID_RES], _grid[i + GRID_RES + 1], tx)
+	return lerpf(a, b, tz)
+
+
+static func sample_normal(x: float, z: float) -> Vector3:
+	var e := 0.75
+	return Vector3(sample_height(x - e, z) - sample_height(x + e, z), 2.0 * e,
+		sample_height(x, z - e) - sample_height(x, z + e)).normalized()
+
+
+# --------------------------------------------------------------------- paths
+static func path_angle(index: int, r: float) -> float:
+	var base: float = PATH_ANGLES[index]
+	return base + 0.22 * sin(r * 0.075 + base * 3.0)
+
+
+## Lateral distance (m) to the nearest forest trail. INF inside the arena.
+static func path_distance(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	if r < CLEARING_RADIUS - 4.0:
+		return INF
+	var theta := atan2(z, x)
+	var best := INF
+	for i in PATH_ANGLES.size():
+		var d := wrapf(theta - path_angle(i, r), -PI, PI)
+		best = minf(best, absf(d) * r)
+	return best
+
+
+## 0..1 worn-dirt weight (trails + trampled arena centre).
+static func path_weight(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	var w := 1.0 - smoothstep(PATH_WIDTH * 0.35, PATH_WIDTH * 0.7, path_distance(x, z))
+	w *= smoothstep(CLEARING_RADIUS - 6.0, CLEARING_RADIUS + 2.0, r)
+	w = maxf(w, (1.0 - smoothstep(2.0, 8.0, r)) * 0.55)
+	return w
+
+
+## Point on trail `index` at distance r from the centre.
+static func path_point(index: int, r: float) -> Vector3:
+	var a := path_angle(index, r)
+	var x := cos(a) * r
+	var z := sin(a) * r
+	return Vector3(x, sample_height(x, z), z)
+
+
+# ---------------------------------------------------------------- vegetation
+## Vertex colour mask for the terrain shader: R = dirt, G = meadow, B = forest floor.
+static func ground_mask(x: float, z: float) -> Color:
+	var r := sqrt(x * x + z * z)
+	var forest := smoothstep(CLEARING_RADIUS + 1.0, FOREST_INNER + 4.0, r)
+	return Color(path_weight(x, z), 1.0 - forest, forest, 1.0)
+
+
+## Probability (0..1) that a tree candidate survives.
+static func tree_density(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	if r < FOREST_INNER + 4.0:
+		return 0.5                                     # readable tree line around the arena
+	var n := _get_patch().get_noise_2d(x * 2.1, z * 2.1)
+	return clampf(0.8 + n * 0.35, 0.35, 0.95)          # small glades inside the forest
+
+
+static func grass_density(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	var d := 1.0 - path_weight(x, z) * 0.9
+	if r > FOREST_INNER:
+		d *= lerpf(0.35, 0.05, smoothstep(FOREST_INNER, 55.0, r))
+	return d
+
+
+## Short grass in the combat centre (visibility), tall grass ring at the edge.
+static func grass_height(x: float, z: float) -> float:
+	var r := sqrt(x * x + z * z)
+	if r > FOREST_INNER:
+		return 0.45
+	return lerpf(0.3, 0.85, smoothstep(13.0, CLEARING_RADIUS + 2.0, r))
+
+
+static func rock_formations() -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for i in ROCK_FORMATIONS.size():
+		var f: Array = ROCK_FORMATIONS[i]
+		var a: float = f[0]
+		var dist: float = f[1]
+		out.append(Vector4(cos(a) * dist, sin(a) * dist, f[2], 1000 + i * 97))
+	return out
+
+
+static func is_in_arena(pos: Vector3) -> bool:
+	return Vector2(pos.x, pos.z).length() <= CLEARING_RADIUS

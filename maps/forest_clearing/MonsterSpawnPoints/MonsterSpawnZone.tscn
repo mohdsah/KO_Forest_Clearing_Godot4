@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/monster_spawn_zone.gd" id="1"]
+[ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/monster_spawn_point.gd" id="2"]
+
+[node name="MonsterSpawnZone" type="Node3D"]
+script = ExtResource("1")
+zone_id = "NewZone"
+monster_type = "wolf"
+
+[node name="SpawnA" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 6)
+script = ExtResource("2")
+
+[node name="SpawnB" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+script = ExtResource("2")
+
+[node name="SpawnC" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6)
+script = ExtResource("2")

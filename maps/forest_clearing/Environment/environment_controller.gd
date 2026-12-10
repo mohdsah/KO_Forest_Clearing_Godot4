@@ -1,0 +1,64 @@
+@tool
+extends Node3D
+## Sun, sky, fog, post-processing and ambient particles, scaled per quality.
+##   LOW    : orthogonal shadows 35 m, no glow, no shafts, few particles
+##   MEDIUM : 2-split shadows 55 m, glow, fake light shafts
+##   HIGH   : 4-split shadows 80 m, SSAO + volumetric fog god rays (Forward+)
+
+const Config = preload("res://maps/forest_clearing/Shared/forest_config.gd")
+
+@export_range(5.0, 85.0) var sun_elevation := 38.0:
+	set(v):
+		sun_elevation = v
+		_apply_sun()
+@export_range(0.0, 360.0) var sun_azimuth := 215.0:
+	set(v):
+		sun_azimuth = v
+		_apply_sun()
+
+
+func _ready() -> void:
+	_apply_sun()
+
+
+## Unit vector pointing from the ground towards the sun.
+func get_sun_direction() -> Vector3:
+	var el := deg_to_rad(sun_elevation)
+	var az := deg_to_rad(sun_azimuth)
+	return Vector3(cos(el) * cos(az), sin(el), cos(el) * sin(az)).normalized()
+
+
+func _apply_sun() -> void:
+	var sun := get_node_or_null(^"Sun") as DirectionalLight3D
+	if sun == null:
+		return
+	# A DirectionalLight3D shines along its -Z axis.
+	sun.transform = Transform3D(Basis.looking_at(-get_sun_direction(), Vector3.UP), Vector3(0, 40, 0))
+
+
+func apply_quality(cfg: Config) -> void:
+	_apply_sun()
+	var sun := $Sun as DirectionalLight3D
+	sun.directional_shadow_mode = cfg.shadow_mode
+	sun.directional_shadow_max_distance = cfg.shadow_distance
+	sun.shadow_blur = 1.0 if cfg.quality == Config.Quality.LOW else 1.5
+	$LightShafts.build(cfg, get_sun_direction())
+	if Engine.is_editor_hint():
+		return   # don't write runtime quality into the saved scene resources
+	RenderingServer.directional_shadow_atlas_set_size(cfg.shadow_atlas, true)
+	var env := ($WorldEnvironment as WorldEnvironment).environment
+	env.ssao_enabled = cfg.ssao
+	env.glow_enabled = cfg.glow
+	env.volumetric_fog_enabled = cfg.volumetric_fog
+	env.sdfgi_enabled = false
+	env.ssil_enabled = false
+	env.ssr_enabled = false
+	sun.light_volumetric_fog_energy = 1.0 if cfg.volumetric_fog else 0.0
+	var leaves := $FallingLeaves as GPUParticles3D
+	var pollen := $Pollen as GPUParticles3D
+	leaves.amount = cfg.leaf_particles
+	pollen.amount = cfg.pollen_particles
+	for p in [leaves, pollen]:
+		var mat := (p as GPUParticles3D).process_material as ParticleProcessMaterial
+		if mat != null:
+			mat.turbulence_enabled = cfg.particle_turbulence
