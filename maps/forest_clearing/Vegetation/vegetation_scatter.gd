@@ -30,6 +30,7 @@ func build(cfg: Config, spawn_zones: Array = []) -> void:
 	_buckets.clear()
 	_scatter_bushes(cfg, spawn_zones)
 	_scatter_ferns(cfg)
+	_scatter_saplings(cfg)
 	if cfg.mushrooms:
 		_scatter_mushrooms(cfg)
 	_flush(cfg)
@@ -100,7 +101,24 @@ func _scatter_ferns(cfg: Config) -> void:
 		if not _ok(x, z, Layout.FOREST_INNER - 1.0):
 			continue
 		var b := Basis(Vector3.UP, rot).scaled(Vector3.ONE * s)
-		_add("fern", Transform3D(b, Vector3(x, Layout.sample_height(x, z) - 0.05, z)), Color(0, 0, 0, tint))
+		var ao := Layout.sample_ao(x, z)
+		_add("fern", Transform3D(b, Vector3(x, Layout.sample_height(x, z) - 0.05, z)),
+			Color(0.15 * tint, clampf(ao * 0.8 + tint * 0.3, 0.0, 1.0), 0.0, 0.0))
+
+
+## V2: young trees in glades and along trails (visual only, no collision).
+func _scatter_saplings(cfg: Config) -> void:
+	var rng := cfg.make_rng("saplings")
+	for i in int(160 * cfg.density):
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(Layout.FOREST_INNER - 2.0, 75.0)
+		var x := cos(a) * r
+		var z := sin(a) * r
+		var s := rng.randf_range(0.7, 1.4)
+		var rot := rng.randf() * TAU
+		if not _ok(x, z, Layout.FOREST_INNER - 2.0) or cfg.is_blocked(x, z):
+			continue
+		_add("sapling", Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * s), Vector3(x, Layout.sample_height(x, z) - 0.05, z)))
 
 
 func _scatter_mushrooms(cfg: Config) -> void:
@@ -147,6 +165,8 @@ func _flush(cfg: Config) -> void:
 				customs = b[1]      # grass shader reads INSTANCE_CUSTOM
 				dist *= 0.8
 				shadows = false
+			"sapling":
+				mesh = Factory.sapling_mesh()
 			"mushroom":
 				mesh = Factory.mushroom_mesh()
 				dist = minf(dist, 30.0)

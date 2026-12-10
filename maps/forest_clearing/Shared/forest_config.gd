@@ -18,10 +18,14 @@ var exclusions: Array[Vector3] = []
 
 # terrain
 var terrain_segments := 160
-# trees
+var terrain_shadows := false
+# trees: LOD0 (full) -> LOD1 (mid) -> LOD2 (impostor-like) -> culled
 var backdrop_density := 0.8
-var tree_lod_distance := 45.0
+var tree_lod_distance := 30.0          # LOD0 -> LOD1
+var tree_lod2_distance := 70.0         # LOD1 -> LOD2
 var tree_max_distance := 140.0
+## Triplanar bark/stone/leaf texture detail on trees, rocks and props (0..1).
+var surface_detail := 1.0
 # grass / vegetation
 var grass_density := 3.0           # clumps per m2
 var grass_distance := 30.0
@@ -43,6 +47,10 @@ var leaf_particles := 70
 var pollen_particles := 60
 var particle_turbulence := true
 var view_distance := 150.0
+## 3D render resolution scale (big win on phones). 1.0 = native.
+var render_scale := 0.9
+var campfire_light := true
+var label_distance := 28.0
 
 
 static func create(requested_quality: int = AUTO, density_mult := 1.0, seed_value := 1) -> ForestConfig:
@@ -54,8 +62,13 @@ static func create(requested_quality: int = AUTO, density_mult := 1.0, seed_valu
 		Quality.LOW:
 			c.terrain_segments = 100
 			c.backdrop_density = 0.5
-			c.tree_lod_distance = 32.0
+			c.tree_lod_distance = 20.0
+			c.tree_lod2_distance = 50.0
 			c.tree_max_distance = 110.0
+			c.surface_detail = 0.0
+			c.render_scale = 0.75
+			c.campfire_light = false
+			c.label_distance = 22.0
 			c.grass_density = 1.2
 			c.grass_distance = 22.0
 			c.grass_blades = 3
@@ -76,9 +89,13 @@ static func create(requested_quality: int = AUTO, density_mult := 1.0, seed_valu
 			pass   # defaults above
 		Quality.HIGH:
 			c.terrain_segments = 200
+			c.terrain_shadows = true
 			c.backdrop_density = 1.0
-			c.tree_lod_distance = 55.0
+			c.tree_lod_distance = 42.0
+			c.tree_lod2_distance = 90.0
 			c.tree_max_distance = 170.0
+			c.render_scale = 1.0
+			c.label_distance = 35.0
 			c.grass_density = 6.0
 			c.grass_distance = 42.0
 			c.grass_blades = 7

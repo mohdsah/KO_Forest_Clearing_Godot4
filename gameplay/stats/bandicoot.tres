@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MonsterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/monster_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bandicoot"
+body_kind = "quadruped"
+model_variant = "bandicoot"
+body_color = Color(0.5, 0.36, 0.22, 1)
+accent_color = Color(0.8, 0.68, 0.5, 1)
+model_size = 0.7
+collision_radius = 0.35
+base_health = 50.0
+health_per_level = 15.0
+base_damage = 3.0
+attack_range = 1.5
+walk_speed = 1.8
+run_speed = 4.2
+aggressive = false
+detection_radius = 6.0
+exp_reward = 12

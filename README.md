@@ -1,4 +1,6 @@
-# Knight Online – Forest Clearing (Godot 4.3+)
+# Knight Online – Forest Clearing V2 (Godot 4.7)
+
+See CHANGELOG.md for what changed in V2.
 
 A fantasy forest clearing map in the style of classic Knight Online, with a third-person test knight and placeholder monsters so you can walk it straight away.
 
@@ -10,6 +12,8 @@ A fantasy forest clearing map in the style of classic Knight Online, with a thir
 | Left click | Click-to-move (KO style) |
 | Right-drag, mouse wheel | Orbit and zoom the camera |
 | Touch | Left half = virtual stick, right half = orbit |
+| Click / tap a monster | Target it, walk to it and auto-attack |
+| Tab / Esc | Target the nearest monster / clear the target |
 | 1 / 2 / 3 | Switch quality to LOW / MEDIUM / HIGH at runtime |
 | F4 / F3 | Show spawn-zone debug rings / hide the HUD |
 
@@ -36,9 +40,12 @@ maps/forest_clearing/
   MonsterSpawnPoints/       MonsterSpawns.tscn, MonsterSpawnZone.tscn (template), CombatZone
   Navigation/               ForestNavigation.tscn (NavigationRegion3D, runtime or pre-baked)
   Environment/              ForestEnvironment.tscn (sun, sky, fog, light shafts), FallingLeaves, Pollen
+  Props/                    Props.tscn (V2: shrine ruins, hunter camp, signposts, stumps)
   Shared/                   map_layout.gd (the map "blueprint"), forest_config.gd (quality presets),
                             mesh builders, foliage/grass shaders + materials
-demo/                       Main.tscn, TestPlayer, DummyMonster, debug HUD (replace in your game)
+gameplay/                   V2: HealthComponent, MonsterStats (+ stats/*.tres), MonsterDatabase,
+                            MonsterAI (state machine), BaseMonster.tscn, CreatureModel + GPU-animated meshes
+demo/                       Main.tscn, TestPlayer (knight model + player_combat.gd), debug HUD
 ```
 
 All geometry is generated from code with SurfaceTool, so no art assets are needed. The map also builds inside the editor (ForestMap → *Editor Preview*). After moving a spawn zone or hero prop, tick **Rebuild Now** in the Inspector.

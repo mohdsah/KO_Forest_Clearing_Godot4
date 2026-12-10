@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MonsterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/monster_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bulture"
+body_kind = "flyer"
+model_variant = "bulture"
+body_color = Color(0.36, 0.25, 0.18, 1)
+accent_color = Color(0.9, 0.72, 0.25, 1)
+model_size = 0.9
+base_health = 75.0
+health_per_level = 19.0
+base_damage = 6.0
+attack_range = 2.0
+walk_speed = 2.4
+run_speed = 5.2
+aggressive = true
+detection_radius = 11.0
+exp_reward = 24
+hover_height = 0.4

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MonsterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/monster_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Werewolf"
+body_kind = "biped"
+model_variant = "werewolf"
+body_color = Color(0.25, 0.22, 0.22, 1)
+accent_color = Color(0.55, 0.48, 0.42, 1)
+model_size = 1.15
+collision_radius = 0.5
+base_health = 220.0
+health_per_level = 35.0
+base_damage = 16.0
+damage_per_level = 2.5
+attack_range = 2.2
+walk_speed = 2.0
+run_speed = 5.2
+aggressive = true
+detection_radius = 12.0
+exp_reward = 90

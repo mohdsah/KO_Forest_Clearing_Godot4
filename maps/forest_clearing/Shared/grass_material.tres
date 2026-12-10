@@ -11,3 +11,4 @@ shader_parameter/gust_scale = 0.06
 shader_parameter/normal_flatten = 0.7
 shader_parameter/root_darkness = 0.5
 shader_parameter/backlight_color = Color(0.24, 0.3, 0.06, 1)
+shader_parameter/dry_color = Color(0.66, 0.6, 0.28, 1)

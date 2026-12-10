@@ -168,3 +168,57 @@ script = ExtResource("3")
 [node name="SpawnC" type="Marker3D" parent="GavoltRidge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.10, 0, -11.51)
 script = ExtResource("3")
+
+[node name="SilanThicket" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.45, 0, -17.88)
+script = ExtResource("2")
+zone_id = "SilanThicket"
+monster_type = "silan"
+level_min = 7
+level_max = 10
+max_alive = 4
+respawn_time = 18.0
+patrol_radius = 8.0
+leash_radius = 20.0
+tree_clear_radius = 5.0
+cover = 1
+party_zone = false
+
+[node name="SpawnA" type="Marker3D" parent="SilanThicket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 0, -9.19)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="SilanThicket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.80, 0, -1.40)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="SilanThicket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.63, 0, 6.67)
+script = ExtResource("3")
+
+[node name="LycanGrove" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.93, 0, -62.88)
+script = ExtResource("2")
+zone_id = "LycanGrove"
+monster_type = "lycan"
+level_min = 12
+level_max = 16
+max_alive = 3
+respawn_time = 30.0
+patrol_radius = 9.0
+leash_radius = 24.0
+tree_clear_radius = 6.0
+cover = 0
+party_zone = true
+
+[node name="SpawnA" type="Marker3D" parent="LycanGrove"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41, 0, -3.99)
+script = ExtResource("3")
+
+[node name="SpawnB" type="Marker3D" parent="LycanGrove"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 0, -4.99)
+script = ExtResource("3")
+
+[node name="SpawnC" type="Marker3D" parent="LycanGrove"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.84, 0, -5.01)
+script = ExtResource("3")

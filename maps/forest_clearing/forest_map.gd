@@ -3,9 +3,10 @@ class_name ForestMap
 extends Node3D
 ## Knight Online-style forest clearing map (root of ForestMap.tscn).
 ##
-## Build order: snap authored markers -> collect tree-free zones -> terrain ->
-## rocks -> trees -> vegetation -> grass -> lighting -> (runtime) navmesh bake
-## -> `map_ready`. Everything is deterministic from `map_seed`, so the server
+## Build order (V2): snap authored markers -> collect tree-free zones (spawn
+## camps, rocks, logs, POIs, signposts, stumps) -> trees (+ bakes ground AO) ->
+## terrain -> rocks -> vegetation -> grass -> props -> lighting -> (runtime)
+## navmesh bake -> `map_ready`. Everything is deterministic from `map_seed`, so the server
 ## and all clients generate the same collision world locally.
 ##
 ## Integration:
@@ -21,6 +22,7 @@ const Layout = preload("res://maps/forest_clearing/Shared/map_layout.gd")
 const Config = preload("res://maps/forest_clearing/Shared/forest_config.gd")
 const RockScatter = preload("res://maps/forest_clearing/Rocks/rock_scatter.gd")
 const VegetationScatter = preload("res://maps/forest_clearing/Vegetation/vegetation_scatter.gd")
+const PropsScript = preload("res://maps/forest_clearing/Props/forest_props.gd")
 
 enum QualityOption { AUTO = -1, LOW = 0, MEDIUM = 1, HIGH = 2 }
 
@@ -49,12 +51,14 @@ var build_time_ms := 0
 @onready var rocks: Node3D = $Rocks
 @onready var vegetation: Node3D = $Vegetation
 @onready var grass: Node3D = $Grass
+@onready var props: Node3D = $Props
 @onready var spawns: Node3D = $MonsterSpawnPoints
 @onready var navigation: NavigationRegion3D = $Navigation
 @onready var arena: Area3D = $CombatZones/Arena
 
 
 func _ready() -> void:
+	add_to_group(&"forest_map")
 	if Engine.is_editor_hint() and not editor_preview:
 		return
 	build_map()
@@ -73,11 +77,12 @@ func build_map() -> void:
 	config = Config.create(q, vegetation_density, map_seed)
 	_snap_authored_nodes()
 	_collect_exclusions(config)
+	trees.call(&"build", config)          # first: bakes the canopy AO grid
 	terrain.call(&"build", config)
 	rocks.call(&"build", config)
-	trees.call(&"build", config)
 	vegetation.call(&"build", config, spawns.call(&"get_zones"))
 	grass.call(&"build", config)
+	props.call(&"build", config)
 	environment_node.call(&"apply_quality", config)
 	build_time_ms = Time.get_ticks_msec() - t0
 	print("[ForestMap] built in %d ms | quality %s | %d trees (%d colliders) | %d grass clumps" % [
@@ -131,6 +136,9 @@ func _collect_exclusions(cfg: Config) -> void:
 	for m in get_node(^"PlayerSpawns").get_children():
 		var mp := (m as Node3D).global_position
 		cfg.add_exclusion(mp.x, mp.z, 2.0)
+	# V2: points of interest, signposts and stumps (must be last: stumps avoid
+	# everything collected above).
+	cfg.exclusions.append_array(PropsScript.plan_exclusions(cfg))
 
 
 # ------------------------------------------------------------------ queries

@@ -40,6 +40,25 @@ func set_view_distance(d: float) -> void:
 	_camera.far = d
 
 
+# --- V2 API used by player_combat.gd (movement code below is unchanged) ---
+func move_to(world_pos: Vector3) -> void:
+	_click_target = world_pos
+
+
+func stop_moving() -> void:
+	_click_target = null
+
+
+func has_move_input() -> bool:
+	return _stick_vec != Vector2.ZERO or Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back") != Vector2.ZERO
+
+
+## Turn the model (not the camera) towards a world direction.
+func face_towards_world(dir: Vector3) -> void:
+	if Vector2(dir.x, dir.z).length() > 0.01:
+		_model.rotation.y = atan2(-dir.x, -dir.z)
+
+
 func face_towards(dir: Vector3) -> void:
 	_yaw = atan2(-dir.x, -dir.z)
 	_model.rotation.y = _yaw
@@ -122,6 +141,11 @@ func _click_move(screen_pos: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var hp := get_node_or_null(^"Health")
+	if hp != null and hp.get(&"is_dead"):
+		input = Vector2.ZERO
+		_click_target = null
+		_stick_vec = Vector2.ZERO
 	if _stick_vec != Vector2.ZERO:
 		input = _stick_vec
 	var dir := Vector3.ZERO

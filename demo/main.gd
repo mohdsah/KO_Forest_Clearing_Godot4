@@ -3,7 +3,8 @@ extends Node3D
 ## In your game, replace TestPlayer with your controller and DummyMonster with
 ## your monster scenes (or connect MonsterSpawnManager.spawn_requested).
 
-const DUMMY_MONSTER := preload("res://demo/DummyMonster.tscn")
+## V2: real monster (stats + AI + health). DummyMonster.tscn is kept for reference.
+const MONSTER_SCENE := preload("res://gameplay/BaseMonster.tscn")
 
 var _debug_zones := false
 
@@ -18,6 +19,7 @@ func _ready() -> void:
 	player.call(&"face_towards", -spawn.basis.z)
 	player.call(&"set_view_distance", forest.get_view_distance())
 	hud.call(&"bind", forest)
+	hud.call(&"bind_player", player)
 	forest.get_spawn_manager().call(&"set_debug_visible", _debug_zones)
 	if forest.is_map_ready:
 		_on_map_ready()
@@ -26,7 +28,7 @@ func _ready() -> void:
 
 
 func _on_map_ready() -> void:
-	forest.get_spawn_manager().call(&"start", DUMMY_MONSTER)
+	forest.get_spawn_manager().call(&"start", MONSTER_SCENE)
 
 
 func _unhandled_input(event: InputEvent) -> void:

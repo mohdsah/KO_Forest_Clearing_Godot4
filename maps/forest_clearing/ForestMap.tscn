@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://maps/forest_clearing/forest_map.gd" id="1"]
 [ext_resource type="PackedScene" path="res://maps/forest_clearing/Environment/ForestEnvironment.tscn" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://maps/forest_clearing/MonsterSpawnPoints/MonsterSpawns.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://maps/forest_clearing/Navigation/ForestNavigation.tscn" id="9"]
 [ext_resource type="Script" path="res://maps/forest_clearing/MonsterSpawnPoints/combat_zone.gd" id="10"]
+[ext_resource type="PackedScene" path="res://maps/forest_clearing/Props/Props.tscn" id="11"]
 
 [node name="ForestMap" type="Node3D"]
 script = ExtResource("1")
@@ -25,6 +26,8 @@ script = ExtResource("1")
 [node name="Vegetation" parent="." instance=ExtResource("6")]
 
 [node name="Grass" parent="." instance=ExtResource("7")]
+
+[node name="Props" parent="." instance=ExtResource("11")]
 
 [node name="MonsterSpawnPoints" parent="." instance=ExtResource("8")]
 

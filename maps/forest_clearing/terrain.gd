@@ -1,7 +1,7 @@
 @tool
 class_name ForestTerrain
 extends StaticBody3D
-## Mesh-based terrain: one visual ArrayMesh (single draw call, resolution set by
+## Mesh-based terrain (V2: textured detail + baked canopy AO in vertex alpha): one visual ArrayMesh (single draw call, resolution set by
 ## quality) + one HeightMapShape3D at 1 m resolution (identical on every
 ## client) + an invisible boundary ring at the playable edge.
 
@@ -20,6 +20,8 @@ func build(cfg: Config) -> void:
 	if not is_in_group(Layout.NAV_GROUP):
 		add_to_group(Layout.NAV_GROUP)
 	build_visual(cfg.terrain_segments)
+	# Self-shadowing of the gentle terrain is barely visible -> skip on LOW/MED.
+	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cfg.terrain_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_collision()
 	_build_boundary()
 
@@ -42,7 +44,9 @@ func build_visual(segments: int) -> void:
 			var i := iz * row + ix
 			verts[i] = Vector3(x, Layout.sample_height(x, z), z)
 			normals[i] = Layout.sample_normal(x, z)
-			colors[i] = Layout.ground_mask(x, z)
+			var mask := Layout.ground_mask(x, z)
+			mask.a = Layout.sample_ao(x, z)       # V2: baked canopy AO
+			colors[i] = mask
 	indices.resize(n * n * 6)
 	var k := 0
 	for iz in n:
@@ -64,7 +68,6 @@ func build_visual(segments: int) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_mesh_instance.mesh = mesh
-	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _build_collision() -> void:

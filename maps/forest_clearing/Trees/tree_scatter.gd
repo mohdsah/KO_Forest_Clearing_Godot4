@@ -3,8 +3,10 @@ extends Node3D
 ## Scatters the forest ring around the arena.
 ##
 ## Rendering: trees are merged per 24 m chunk into ONE static mesh per LOD
-## (near = full detail + shadows, far = ~50-tri impostor mesh, no shadows).
-## That is ~1 draw call per visible chunk instead of 1 per tree.
+## (V2: LOD0 full detail, LOD1 mid detail, LOD2 ~60-tri far mesh). Only one
+## LOD of a chunk is visible at a time -> ~1 draw call per visible chunk.
+## Only LOD0/LOD1 cast shadows. V2 also bakes canopy ambient occlusion into a
+## ground grid (MapLayout.set_ao_grid) used by terrain and grass.
 ## Collision: one StaticBody3D with a cylinder per trunk (cheapest primitive),
 ## only for trees inside the playable boundary.
 
@@ -32,8 +34,44 @@ func build(cfg: Config) -> void:
 
 	var instances := _place(cfg)
 	tree_count = instances.size()
+	_bake_ao(instances)
 	_build_chunks(cfg, instances)
 	_build_colliders(instances)
+
+
+## Canopy shade on the ground: 1 = open, ~0.45 = under dense canopy.
+func _bake_ao(instances: Array) -> void:
+	var res := Layout.GRID_RES
+	var grid := PackedFloat32Array()
+	grid.resize(res * res)
+	grid.fill(0.0)
+	for inst in instances:
+		var t: Transform3D = inst[1]
+		var s: float = t.basis.get_scale().x
+		var radius := (2.2 if Factory.is_pine(inst[0]) else 3.4) * s
+		var strength := 0.22 if Factory.is_birch(inst[0]) else 0.32
+		var cx := t.origin.x + Layout.HALF_SIZE
+		var cz := t.origin.z + Layout.HALF_SIZE
+		var r := int(ceil(radius))
+		for iz in range(maxi(0, int(cz) - r), mini(res, int(cz) + r + 2)):
+			for ix in range(maxi(0, int(cx) - r), mini(res, int(cx) + r + 2)):
+				var d := Vector2(ix - cx, iz - cz).length() / radius
+				if d < 1.0:
+					grid[iz * res + ix] += strength * (1.0 - d * d)
+	# Rock formations shade their base a little.
+	for f in Layout.rock_formations():
+		var cx := f.x + Layout.HALF_SIZE
+		var cz := f.y + Layout.HALF_SIZE
+		var radius: float = 3.2 * f.z
+		var r := int(ceil(radius))
+		for iz in range(maxi(0, int(cz) - r), mini(res, int(cz) + r + 2)):
+			for ix in range(maxi(0, int(cx) - r), mini(res, int(cx) + r + 2)):
+				var d := Vector2(ix - cx, iz - cz).length() / radius
+				if d < 1.0:
+					grid[iz * res + ix] += 0.25 * (1.0 - d)
+	for i in grid.size():
+		grid[i] = clampf(1.0 - grid[i], 0.45, 1.0)
+	Layout.set_ao_grid(grid)
 
 
 ## Returns [variant:int, transform:Transform3D, has_collision:bool]
@@ -67,12 +105,16 @@ func _place(cfg: Config) -> Array:
 				density *= cfg.backdrop_density
 			if roll > density:
 				continue
-			var pine_chance := lerpf(0.2, 0.65, smoothstep(30.0, 85.0, r))
+			var pine_chance := lerpf(0.2, 0.6, smoothstep(30.0, 85.0, r))
+			var birch_chance := 0.2 if r < 50.0 else 0.1
 			var variant: int
 			if vroll < pine_chance:
-				variant = Factory.BROADLEAF_VARIANTS + mini(int(vroll / pine_chance * Factory.PINE_VARIANTS), Factory.PINE_VARIANTS - 1)
+				variant = Factory.PINE_START + mini(int(vroll / pine_chance * Factory.PINE_VARIANTS), Factory.PINE_VARIANTS - 1)
+			elif vroll < pine_chance + birch_chance:
+				variant = Factory.BIRCH_START + mini(int((vroll - pine_chance) / birch_chance * Factory.BIRCH_VARIANTS), Factory.BIRCH_VARIANTS - 1)
 			else:
-				variant = mini(int((vroll - pine_chance) / (1.0 - pine_chance) * Factory.BROADLEAF_VARIANTS), Factory.BROADLEAF_VARIANTS - 1)
+				var rest := (vroll - pine_chance - birch_chance) / (1.0 - pine_chance - birch_chance)
+				variant = mini(int(rest * Factory.BROADLEAF_VARIANTS), Factory.BROADLEAF_VARIANTS - 1)
 			var s := lerpf(0.85, 1.3, sroll)
 			if not playable:
 				s *= 1.15
@@ -95,31 +137,26 @@ func _build_chunks(cfg: Config, instances: Array) -> void:
 		var cx := (key.x + 0.5) * CHUNK_SIZE - Layout.HALF_SIZE
 		var cz := (key.y + 0.5) * CHUNK_SIZE - Layout.HALF_SIZE
 		var center := Vector3(cx, Layout.sample_height(cx, cz), cz)
-		var near_st := SurfaceTool.new()
-		near_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var far_st := SurfaceTool.new()
-		far_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var sts: Array[SurfaceTool] = []
+		for lod in Factory.TREE_LODS:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			sts.append(st)
 		for inst in list:
 			var local: Transform3D = inst[1]
 			local.origin -= center
-			near_st.append_from(Factory.tree_mesh(inst[0], 0), 0, local)
-			far_st.append_from(Factory.tree_mesh(inst[0], 1), 0, local)
-		var near := MeshInstance3D.new()
-		near.name = "Near_%d_%d" % [key.x, key.y]
-		near.mesh = near_st.commit()
-		near.material_override = FOLIAGE
-		near.position = center
-		MU.set_visibility(near, 0.0, cfg.tree_lod_distance)
-		near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		_generated.add_child(near)
-		var far := MeshInstance3D.new()
-		far.name = "Far_%d_%d" % [key.x, key.y]
-		far.mesh = far_st.commit()
-		far.material_override = FOLIAGE
-		far.position = center
-		MU.set_visibility(far, cfg.tree_lod_distance, cfg.tree_max_distance, 6.0)
-		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_generated.add_child(far)
+			for lod in Factory.TREE_LODS:
+				sts[lod].append_from(Factory.tree_mesh(inst[0], lod), 0, local)
+		var ranges := [0.0, cfg.tree_lod_distance, cfg.tree_lod2_distance, cfg.tree_max_distance]
+		for lod in Factory.TREE_LODS:
+			var mi := MeshInstance3D.new()
+			mi.name = "LOD%d_%d_%d" % [lod, key.x, key.y]
+			mi.mesh = sts[lod].commit()
+			mi.material_override = FOLIAGE
+			mi.position = center
+			MU.set_visibility(mi, ranges[lod], ranges[lod + 1], 4.0 + lod * 2.0)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_generated.add_child(mi)
 
 
 func _build_colliders(instances: Array) -> void:

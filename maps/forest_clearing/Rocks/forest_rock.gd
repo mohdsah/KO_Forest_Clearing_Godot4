@@ -8,7 +8,7 @@ const Layout = preload("res://maps/forest_clearing/Shared/map_layout.gd")
 const MU = preload("res://maps/forest_clearing/Shared/mesh_utils.gd")
 const FOLIAGE = preload("res://maps/forest_clearing/Shared/foliage_material.tres")
 
-@export_range(0, 2) var variant := 0:
+@export_range(0, 3) var variant := 0:
 	set(v):
 		variant = v
 		_rebuild()

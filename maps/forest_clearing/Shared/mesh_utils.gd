@@ -11,20 +11,39 @@ extends RefCounted
 ## Triangles are passed in counter-clockwise (outward) order and emitted
 ## clockwise, which is Godot's front-face convention.
 
+## Surface ids written to UV.x of foliage meshes; the foliage shader uses them
+## to pick a triplanar detail texture (V2).
+const MAT_LEAF := 0.0
+const MAT_BARK := 1.0
+const MAT_STONE := 2.0
+const MAT_WOOD := 3.0
+
 static var _ico_cache: Dictionary = {}
+## Current UV / UV2 written by tri(). Builders set these before emitting geometry.
+static var uv := Vector2.ZERO
+static var uv2 := Vector2.ZERO
+static var write_uv2 := false
+
+
+static func set_material(id: float) -> void:
+	uv = Vector2(id, 0.0)
+	write_uv2 = false
+
+
+static func _emit(st: SurfaceTool, p: Vector3, n: Vector3, c: Color) -> void:
+	st.set_color(c)
+	st.set_normal(n)
+	st.set_uv(uv)
+	if write_uv2:
+		st.set_uv2(uv2)
+	st.add_vertex(p)
 
 
 static func tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 		na: Vector3, nb: Vector3, nc: Vector3, ca: Color, cb: Color, cc: Color) -> void:
-	st.set_color(ca)
-	st.set_normal(na)
-	st.add_vertex(a)
-	st.set_color(cc)
-	st.set_normal(nc)
-	st.add_vertex(c)
-	st.set_color(cb)
-	st.set_normal(nb)
-	st.add_vertex(b)
+	_emit(st, a, na, ca)
+	_emit(st, c, nc, cc)
+	_emit(st, b, nb, cb)
 
 
 ## Vertex with UV (grass-shader meshes). UV.x = 1 marks petals, UV.y = height factor.
@@ -226,6 +245,34 @@ static func add_frond(st: SurfaceTool, angle: float, length: float, height: floa
 					vtx_uv(st, q[k], n, c0 if hh < t else c1, Vector2(0.0, hh))
 		prev_l = l
 		prev_r = r
+
+
+## Oriented box (ruins, planks, crates, sign boards). Top faces use col_top.
+static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, b: Basis,
+		col_top: Color, col_side: Color, wind := 0.0) -> void:
+	var h := size * 0.5
+	var faces := [
+		[Vector3.RIGHT, Vector3.UP * h.y, Vector3.BACK * h.z, h.x],
+		[Vector3.LEFT, Vector3.BACK * h.z, Vector3.UP * h.y, h.x],
+		[Vector3.UP, Vector3.BACK * h.z, Vector3.RIGHT * h.x, h.y],
+		[Vector3.DOWN, Vector3.RIGHT * h.x, Vector3.BACK * h.z, h.y],
+		[Vector3.BACK, Vector3.RIGHT * h.x, Vector3.UP * h.y, h.z],
+		[Vector3.FORWARD, Vector3.UP * h.y, Vector3.RIGHT * h.x, h.z]]
+	for f in faces:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var d: float = f[3]
+		var c := n * d
+		var col := col_top if n.y > 0.5 else (col_side.darkened(0.35) if n.y < -0.5 else col_side)
+		col.a = wind
+		var wn := (b * n).normalized()
+		var p0 := center + b * (c - u - v)
+		var p1 := center + b * (c + u - v)
+		var p2 := center + b * (c + u + v)
+		var p3 := center + b * (c - u + v)
+		tri(st, p0, p1, p2, wn, wn, wn, col, col, col)
+		tri(st, p0, p2, p3, wn, wn, wn, col, col, col)
 
 
 # ----------------------------------------------------------------- instancing

@@ -4,8 +4,13 @@ extends Node3D
 ##   LOW    : orthogonal shadows 35 m, no glow, no shafts, few particles
 ##   MEDIUM : 2-split shadows 55 m, glow, fake light shafts
 ##   HIGH   : 4-split shadows 80 m, SSAO + volumetric fog god rays (Forward+)
+## V2: render-resolution scale per quality, softer sun on HIGH, texture detail
+## toggle on the shared foliage material, ambient/fog tuned per quality. Baked
+## vertex AO (canopy shade on the ground, dark canopy cores) provides ambient
+## occlusion on LOW/MED where SSAO is unavailable.
 
 const Config = preload("res://maps/forest_clearing/Shared/forest_config.gd")
+const FOLIAGE = preload("res://maps/forest_clearing/Shared/foliage_material.tres")
 
 @export_range(5.0, 85.0) var sun_elevation := 38.0:
 	set(v):
@@ -46,6 +51,12 @@ func apply_quality(cfg: Config) -> void:
 	if Engine.is_editor_hint():
 		return   # don't write runtime quality into the saved scene resources
 	RenderingServer.directional_shadow_atlas_set_size(cfg.shadow_atlas, true)
+	var vp := get_viewport()
+	if vp != null:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = cfg.render_scale
+	FOLIAGE.set_shader_parameter(&"detail_strength", cfg.surface_detail)
+	sun.light_angular_distance = 0.6 if cfg.quality == Config.Quality.HIGH else 0.0
 	var env := ($WorldEnvironment as WorldEnvironment).environment
 	env.ssao_enabled = cfg.ssao
 	env.glow_enabled = cfg.glow
@@ -53,6 +64,9 @@ func apply_quality(cfg: Config) -> void:
 	env.sdfgi_enabled = false
 	env.ssil_enabled = false
 	env.ssr_enabled = false
+	# Without SSAO the ambient term is lowered a bit so baked AO reads stronger.
+	env.ambient_light_energy = 0.9 if cfg.ssao else 0.8
+	env.fog_density = 0.0075 if cfg.quality == Config.Quality.LOW else 0.0065
 	sun.light_volumetric_fog_energy = 1.0 if cfg.volumetric_fog else 0.0
 	var leaves := $FallingLeaves as GPUParticles3D
 	var pollen := $Pollen as GPUParticles3D

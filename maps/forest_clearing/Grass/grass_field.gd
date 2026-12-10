@@ -4,6 +4,7 @@ extends Node3D
 ##  * 16 m chunks -> frustum + distance culling per chunk
 ##  * opaque geometry blades (no alpha) and no shadow casting
 ##  * short grass in the combat centre, tall grass ring at the arena edge
+##  * V2: per-instance dryness patches + canopy AO tint (no extra draw calls)
 ##  * density = ForestConfig.grass_density (quality x user "vegetation_density")
 
 const Layout = preload("res://maps/forest_clearing/Shared/map_layout.gd")
@@ -73,12 +74,14 @@ func _build_chunk(cfg: Config, cx: int, cz: int, x0: float, z0: float, center: V
 			var s := lerpf(0.8, 1.2, hj - 0.75)
 			flower_t.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * s), pos))
 			var col: Color = FLOWER_PALETTE[int(tint * FLOWER_PALETTE.size()) % FLOWER_PALETTE.size()]
-			col.a = tint
+			col.a = 1.0                      # flower flag (see grass.gdshader)
 			flower_c.append(col)
 		else:
 			var h := Layout.grass_height(x, z) * hj
 			grass_t.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(wj, h, wj)), pos))
-			grass_c.append(Color(0, 0, 0, tint))
+			# V2 variation: dry golden patches + darker grass under the canopy.
+			var ao := Layout.sample_ao(x, z)
+			grass_c.append(Color(Layout.dryness(x, z) * (0.6 + 0.4 * tint), clampf(ao * 0.85 + (tint - 0.5) * 0.3, 0.0, 1.0), 0.0, 0.0))
 	clump_count += grass_t.size() + flower_t.size()
 	for pair in [[grass_mesh, grass_t, grass_c, "Grass"], [flower_mesh, flower_t, flower_c, "Flowers"]]:
 		var transforms: Array[Transform3D] = pair[1]

@@ -25,10 +25,22 @@ const PATH_ANGLES: Array[float] = [0.35, 1.92, 3.49, 5.06]
 ## Rock formations: [angle, distance, size]. Two small ones sit inside the arena
 ## as light tactical cover; the rest frame the monster spawn areas.
 const ROCK_FORMATIONS := [
-	[0.95, 33.5, 1.2], [1.40, 40.0, 1.0], [2.45, 34.0, 1.4], [3.05, 44.0, 0.9],
-	[4.00, 33.0, 1.1], [4.60, 41.0, 1.3], [5.60, 34.0, 1.0], [6.10, 46.0, 0.9],
+	[0.95, 33.5, 1.2], [1.40, 38.0, 1.0], [2.45, 34.0, 1.4], [3.05, 40.0, 0.9],
+	[4.00, 33.0, 1.1], [4.60, 41.0, 1.3], [5.60, 34.0, 1.0], [6.10, 56.0, 0.9],
 	[2.60, 21.0, 0.65], [5.55, 20.0, 0.6],
 ]
+
+## V2 exploration network: a winding ring trail links the four radial trails
+## and every spawn camp; short spur trails lead to points of interest.
+const RING_RADIUS := 48.0
+const RING_WIDTH_SCALE := 0.8          # ring trail is a bit narrower
+## Points of interest: [id, angle, distance, clear radius]
+const POIS := [
+	["ruins", 5.45, 56.0, 7.5],
+	["camp", 2.20, 58.0, 6.5],
+]
+
+static var _ao_grid := PackedFloat32Array()
 
 static var _macro: FastNoiseLite
 static var _micro: FastNoiseLite
@@ -121,7 +133,47 @@ static func path_angle(index: int, r: float) -> float:
 	return base + 0.22 * sin(r * 0.075 + base * 3.0)
 
 
-## Lateral distance (m) to the nearest forest trail. INF inside the arena.
+static func ring_radius(theta: float) -> float:
+	return RING_RADIUS + 2.5 * sin(theta * 3.0 + 0.7)
+
+
+static func poi_position(index: int) -> Vector3:
+	var p: Array = POIS[index]
+	var a: float = p[1]
+	var d: float = p[2]
+	var x := cos(a) * d
+	var z := sin(a) * d
+	return Vector3(x, sample_height(x, z), z)
+
+
+static func poi_radius(index: int) -> float:
+	return POIS[index][3]
+
+
+static func poi_index(id: String) -> int:
+	for i in POIS.size():
+		if POIS[i][0] == id:
+			return i
+	return -1
+
+
+## Spur trail: from the ring trail to the edge of the POI glade.
+static func _spur_segment(index: int) -> PackedVector2Array:
+	var p: Array = POIS[index]
+	var a: float = p[1]
+	var d: float = p[2]
+	var rr := ring_radius(a)
+	return PackedVector2Array([Vector2(cos(a), sin(a)) * rr, Vector2(cos(a), sin(a)) * (d - 2.0)])
+
+
+static func _segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+## Lateral distance (m) to the nearest forest trail (radial, ring or spur).
+## INF inside the arena.
 static func path_distance(x: float, z: float) -> float:
 	var r := sqrt(x * x + z * z)
 	if r < CLEARING_RADIUS - 4.0:
@@ -131,7 +183,46 @@ static func path_distance(x: float, z: float) -> float:
 	for i in PATH_ANGLES.size():
 		var d := wrapf(theta - path_angle(i, r), -PI, PI)
 		best = minf(best, absf(d) * r)
+	if r > CLEARING_RADIUS + 6.0 and r < PLAYABLE_RADIUS:
+		best = minf(best, absf(r - ring_radius(theta)) / RING_WIDTH_SCALE)
+		var p := Vector2(x, z)
+		for i in POIS.size():
+			var seg := _spur_segment(i)
+			best = minf(best, _segment_distance(p, seg[0], seg[1]) / RING_WIDTH_SCALE)
 	return best
+
+
+## Where the ring trail crosses radial trail `index` (for signposts).
+static func junction_point(index: int) -> Vector3:
+	var r := RING_RADIUS
+	for _i in 6:
+		r = ring_radius(path_angle(index, r))
+	return path_point(index, r)
+
+
+# ---------------------------------------------------------------- baked AO
+## Ground ambient occlusion grid (same layout as the height grid), written by
+## the tree/rock generators: 1 = open sky, lower = under canopy.
+static func set_ao_grid(grid: PackedFloat32Array) -> void:
+	_ao_grid = grid
+
+
+static func sample_ao(x: float, z: float) -> float:
+	if _ao_grid.size() != GRID_RES * GRID_RES:
+		return 1.0
+	var ix := clampi(int(round(x + HALF_SIZE)), 0, GRID_RES - 1)
+	var iz := clampi(int(round(z + HALF_SIZE)), 0, GRID_RES - 1)
+	return _ao_grid[iz * GRID_RES + ix]
+
+
+## 0..1 dry/golden grass patches (V2 grass variation).
+static func dryness(x: float, z: float) -> float:
+	var n := _get_patch().get_noise_2d(x * 0.6 + 40.0, z * 0.6 - 25.0)
+	var d := smoothstep(0.15, 0.55, n)
+	var pd := path_distance(x, z)
+	if pd < PATH_WIDTH * 1.2:
+		d = maxf(d, 0.5 * (1.0 - pd / (PATH_WIDTH * 1.2)))
+	return d
 
 
 ## 0..1 worn-dirt weight (trails + trampled arena centre).

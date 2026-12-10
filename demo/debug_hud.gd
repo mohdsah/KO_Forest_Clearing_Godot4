@@ -25,6 +25,35 @@ func bind(forest: Node) -> void:
 	_forest = forest
 
 
+var _player: Node
+
+
+func bind_player(p: Node) -> void:
+	_player = p
+
+
+func _combat_line() -> String:
+	if _player == null:
+		return ""
+	var hp := _player.get_node_or_null(^"Health")
+	var combat := _player.get_node_or_null(^"Combat")
+	var line := ""
+	if hp != null:
+		line = "HP %d/%d" % [int(hp.get(&"health")), int(hp.get(&"max_health"))]
+		if hp.get(&"is_dead"):
+			line += " (dead - respawning)"
+	if combat != null:
+		line += "   EXP %d" % int(combat.get(&"experience"))
+		var t = combat.get(&"target")
+		if t != null and is_instance_valid(t):
+			var th = t.get_node_or_null(^"Health")
+			var ai = t.get_node_or_null(^"AI")
+			line += "   |   Target: %s  %d/%d  [%s]" % [t.call(&"get_display_name"),
+				int(th.get(&"health")) if th else 0, int(th.get(&"max_health")) if th else 0,
+				ai.call(&"state_name") if ai else "?"]
+	return line
+
+
 func _process(delta: float) -> void:
 	_accum += delta
 	if _accum < 0.25:
@@ -42,5 +71,7 @@ func _process(delta: float) -> void:
 			Engine.get_frames_per_second(),
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
+		_combat_line(),
 		"WASD move · Shift run · Space jump · LMB click-move · RMB orbit · wheel zoom",
+		"Click/tap monster = target + auto-attack · Tab nearest · Esc clear",
 		"1/2/3 quality LOW/MED/HIGH · F4 spawn-zone debug · F3 hide HUD"])

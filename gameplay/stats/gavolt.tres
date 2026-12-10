@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonsterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/monster_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Gavolt"
+body_kind = "quadruped"
+model_variant = "gavolt"
+body_color = Color(0.42, 0.26, 0.2, 1)
+accent_color = Color(0.25, 0.18, 0.14, 1)
+model_size = 1.35
+collision_radius = 0.6
+base_health = 180.0
+health_per_level = 30.0
+base_damage = 13.0
+damage_per_level = 2.2
+attack_range = 2.3
+attack_cooldown = 2.0
+walk_speed = 1.8
+run_speed = 4.8
+aggressive = true
+detection_radius = 10.0
+exp_reward = 70
