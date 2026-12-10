@@ -49,6 +49,8 @@ func flat(v: Vector3) -> Vector2:
 
 
 func _run() -> void:
+	# V4: start straight away as the default Warrior (no class-select screen).
+	root.set_meta(&"skip_class_select", true)
 	main = load("res://demo/Main.tscn").instantiate()
 	root.add_child(main)
 	await frames(2)

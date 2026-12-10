@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "defensive_stance"
+display_name = "Defensive Stance"
+description = "Raise your guard: defence x1.6 for 12 seconds."
+class_id = "warrior"
+short_label = "DS"
+color = Color(0.5, 0.7, 1, 1)
+kind = 3
+target_type = 1
+mp_cost = 15.0
+cooldown = 25.0
+buff_stat = "defense"
+buff_mult = 1.6
+buff_duration = 12.0

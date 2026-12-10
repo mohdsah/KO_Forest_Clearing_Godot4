@@ -16,6 +16,9 @@ const ITEMS := {
 	"shield_round": preload("res://characters/equipment/items/shield_round.tres"),
 	"cape_red": preload("res://characters/equipment/items/cape_red.tres"),
 	"cape_blue": preload("res://characters/equipment/items/cape_blue.tres"),
+	"staff_oak": preload("res://characters/equipment/items/staff_oak.tres"),
+	"robe_mage": preload("res://characters/equipment/items/robe_mage.tres"),
+	"robe_priest": preload("res://characters/equipment/items/robe_priest.tres"),
 }
 
 

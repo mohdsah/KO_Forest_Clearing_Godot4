@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "protection"
+display_name = "Protection"
+description = "Holy shield: +20 defence for 30 seconds."
+class_id = "priest"
+short_label = "PR"
+color = Color(1, 0.95, 0.6, 1)
+kind = 3
+target_type = 1
+mp_cost = 18.0
+cooldown = 30.0
+buff_stat = "defense"
+buff_add = 20.0
+buff_duration = 30.0

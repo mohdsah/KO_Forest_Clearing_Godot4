@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ice_bolt"
+display_name = "Ice Bolt"
+description = "Freezing bolt: 120% magic damage and slows the target by 50% for 4 s."
+class_id = "mage"
+short_label = "IB"
+color = Color(0.5, 0.8, 1, 1)
+kind = 1
+target_type = 0
+mp_cost = 14.0
+cooldown = 5.0
+cast_time = 0.5
+skill_range = 16.0
+power = 1.2
+projectile_speed = 22.0
+slow_mult = 0.5
+slow_duration = 4.0

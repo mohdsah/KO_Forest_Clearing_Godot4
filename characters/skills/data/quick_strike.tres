@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "quick_strike"
+display_name = "Quick Strike"
+description = "Strike before they react: 115% damage, very short cooldown."
+class_id = "rogue"
+short_label = "QS"
+color = Color(0.6, 1, 0.5, 1)
+kind = 0
+target_type = 0
+mp_cost = 5.0
+cooldown = 1.5
+skill_range = 2.8
+power = 1.15

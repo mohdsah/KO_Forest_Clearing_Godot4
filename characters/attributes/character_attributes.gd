@@ -15,6 +15,8 @@ signal exp_changed(exp_now: int, exp_needed: int)
 signal level_changed(level: int)
 signal died
 signal respawned
+signal class_changed(class_id: String)
+signal modifiers_changed
 
 const ClassData = preload("res://characters/attributes/character_class_data.gd")
 const STATS := ["strength", "dexterity", "intelligence", "health"]
@@ -44,6 +46,14 @@ var attack := 10.0
 var defense := 0.0
 var hp_regen := 1.0
 var mp_regen := 1.0
+# V4 derived combat stats
+var magic_power := 0.0
+var magic_defense := 0.0
+var crit_chance := 0.05
+var evasion := 0.03
+var attack_interval := 1.2
+## Timed buffs/debuffs: id -> {stat, add, mult, time, name}
+var modifiers: Dictionary = {}
 
 var health: Node
 var equipment: Node
@@ -108,6 +118,15 @@ func recalculate() -> void:
 	defense = c.defense_base + c.defense_per_health * health_stat + float(bonus.get("defense", 0.0))
 	hp_regen = c.hp_regen_base + c.hp_regen_per_health * health_stat
 	mp_regen = c.mp_regen_base + c.mp_regen_per_intelligence * intelligence
+	magic_power = c.magic_base + c.magic_per_intelligence * intelligence
+	magic_defense = c.magic_defense_per_intelligence * intelligence + defense * 0.25
+	crit_chance = c.crit_base + c.crit_per_dexterity * dexterity
+	evasion = c.evasion_base + c.evasion_per_dexterity * dexterity
+	attack_interval = c.attack_interval / (1.0 + dexterity * 0.004)
+	_apply_modifiers()
+	crit_chance = clampf(crit_chance, 0.0, 0.75)
+	evasion = clampf(evasion, 0.0, 0.6)
+	attack_interval = maxf(attack_interval, 0.35)
 	mp = minf(mp, max_mp)
 	if health != null:
 		health.set(&"max_health", max_hp)
@@ -172,6 +191,7 @@ func restore_full() -> void:
 
 
 func respawn() -> void:
+	modifiers.clear()
 	restore_full()
 	respawned.emit()
 
@@ -180,7 +200,75 @@ func roll_damage() -> float:
 	return attack * _rng.randf_range(0.85, 1.15)
 
 
+# ------------------------------------------------------------------ V4: class
+## Switch class: keeps level/EXP, refunds spent stat points.
+func set_class(data: ClassData) -> void:
+	if data == null:
+		return
+	class_data = data
+	var spent := 0
+	for k in allocated:
+		spent += int(allocated[k])
+		allocated[k] = 0
+	stat_points += spent
+	modifiers.clear()
+	recalculate()
+	restore_full()
+	class_changed.emit(String(data.id))
+
+
+func get_class_id() -> String:
+	return String(class_data.id) if class_data != null else ""
+
+
+# -------------------------------------------------------------- V4: modifiers
+const MOD_STATS := ["attack", "defense", "magic_power", "magic_defense", "crit_chance", "evasion", "attack_interval"]
+
+
+## Timed buff/debuff: value = value * mult + add. Re-applying refreshes it.
+func add_modifier(mod_id: String, stat: String, add := 0.0, mult := 1.0, duration := 10.0, display := "") -> void:
+	if not stat in MOD_STATS:
+		push_warning("Unknown modifier stat: " + stat)
+		return
+	modifiers[mod_id] = {"stat": stat, "add": add, "mult": mult, "time": duration, "name": display if display != "" else mod_id}
+	recalculate()
+	modifiers_changed.emit()
+
+
+func remove_modifier(mod_id: String) -> void:
+	if modifiers.erase(mod_id):
+		recalculate()
+		modifiers_changed.emit()
+
+
+func has_modifier(mod_id: String) -> bool:
+	return modifiers.has(mod_id)
+
+
+func _apply_modifiers() -> void:
+	for m in modifiers.values():
+		var v: float = get(m["stat"])
+		set(m["stat"], v * float(m["mult"]) + float(m["add"]))
+
+
+## Snapshot used by DamageCalculator (same keys as BaseMonster.get_combat_stats()).
+func get_combat_stats() -> Dictionary:
+	return {"level": level, "attack": attack, "magic_power": magic_power, "defense": defense,
+		"magic_defense": magic_defense, "crit_chance": crit_chance, "evasion": evasion}
+
+
 func _process(delta: float) -> void:
+	if not modifiers.is_empty():
+		var expired: Array = []
+		for k in modifiers:
+			modifiers[k]["time"] -= delta
+			if modifiers[k]["time"] <= 0.0:
+				expired.append(k)
+		if not expired.is_empty():
+			for k in expired:
+				modifiers.erase(k)
+			recalculate()
+			modifiers_changed.emit()
 	if is_dead() or mp >= max_mp:
 		return
 	mp = minf(max_mp, mp + mp_regen * delta)
@@ -189,7 +277,7 @@ func _process(delta: float) -> void:
 
 ## For saving / future server sync.
 func to_dict() -> Dictionary:
-	return {"name": character_name, "level": level, "exp": experience, "stat_points": stat_points,
+	return {"name": character_name, "class": get_class_id(), "level": level, "exp": experience, "stat_points": stat_points,
 		"allocated": allocated.duplicate(), "hp": get_hp(), "mp": mp}
 
 

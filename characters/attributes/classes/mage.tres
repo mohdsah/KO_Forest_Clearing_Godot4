@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CharacterClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/attributes/character_class_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mage"
+display_name = "Mage"
+role = "Ranged magic damage"
+description = "Commands fire, ice and lightning from range. Fragile up close but the strongest magic damage."
+tunic_color = Color(0.3, 0.22, 0.6, 1)
+starting_items = PackedStringArray("staff_oak", "robe_mage", "cape_blue")
+skills = PackedStringArray("fireball", "ice_bolt", "lightning_strike")
+base_strength = 6
+base_dexterity = 8
+base_intelligence = 22
+base_health = 8
+strength_per_level = 0
+dexterity_per_level = 1
+intelligence_per_level = 3
+health_per_level = 1
+hp_base = 80.0
+hp_per_health = 8.0
+hp_per_level = 8.0
+mp_base = 120.0
+mp_per_intelligence = 7.0
+mp_per_level = 6.0
+mp_regen_base = 2.0
+mp_regen_per_intelligence = 0.25
+attack_base = 5.0
+attack_per_strength = 0.8
+defense_base = 1.0
+magic_base = 20.0
+magic_per_intelligence = 2.2
+crit_base = 0.08
+attack_interval = 1.4
+basic_attack_range = 2.6
+walk_speed = 3.5
+run_speed = 6.5

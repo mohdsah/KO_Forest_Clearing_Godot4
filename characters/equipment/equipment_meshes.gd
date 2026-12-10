@@ -20,7 +20,7 @@ const DARK := Color(0.06, 0.06, 0.07)
 static var _cache: Dictionary = {}
 
 const KINDS := ["helmet_knight", "helmet_cap", "armor_plate", "armor_leather", "sword_long", "greatsword",
-	"axe_battle", "mace", "shield_kite", "shield_round", "cape"]
+	"axe_battle", "mace", "staff", "shield_kite", "shield_round", "cape"]
 
 
 static func build(kind: String) -> ArrayMesh:
@@ -36,6 +36,7 @@ static func build(kind: String) -> ArrayMesh:
 		"greatsword": _sword(st, 1.35, 0.1)
 		"axe_battle": _axe(st)
 		"mace": _mace(st)
+		"staff": _staff(st)
 		"shield_kite": _shield_kite(st)
 		"shield_round": _shield_round(st)
 		"cape": _cape(st)
@@ -104,6 +105,13 @@ static func _mace(st: SurfaceTool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
 	MU.add_cone(st, Vector3(0, 0.76, -0.08), 0.1, 0.03, 4, STEEL, STEEL, 0.0, 0.0, rng, 0.0)
+
+
+static func _staff(st: SurfaceTool) -> void:
+	Builder._part(Builder.Group.RIGID, Vector2.ZERO, 0.0)
+	Builder._beam(st, Vector3(0, -0.55, 0.04), Vector3(0, 1.05, -0.12), 0.045, 0.045, WOOD, WOOD.darkened(0.3))
+	Builder._part(Builder.Group.RIGID, Vector2.ZERO, 0.6)
+	Builder._blob(st, Vector3(0, 1.12, -0.13), Vector3.ONE * 0.09, Color(0.55, 0.75, 1.0), Color(0.25, 0.35, 0.8), null, 0.0)
 
 
 static func _shield_kite(st: SurfaceTool) -> void:

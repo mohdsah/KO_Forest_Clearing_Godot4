@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lightning_strike"
+display_name = "Lightning Strike"
+description = "Call lightning: 240% magic damage and stuns for 1 s."
+class_id = "mage"
+short_label = "LS"
+color = Color(0.85, 0.85, 1, 1)
+kind = 1
+target_type = 0
+mp_cost = 26.0
+cooldown = 9.0
+cast_time = 1.2
+skill_range = 14.0
+power = 2.4
+stun_duration = 1.0

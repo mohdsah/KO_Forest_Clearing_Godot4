@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fireball"
+display_name = "Fireball"
+description = "Hurl fire: 160% magic damage, then burns for 3 s (20% of the hit per second)."
+class_id = "mage"
+short_label = "FB"
+color = Color(1, 0.45, 0.15, 1)
+kind = 1
+target_type = 0
+mp_cost = 18.0
+cooldown = 4.0
+cast_time = 0.8
+skill_range = 16.0
+power = 1.6
+projectile_speed = 18.0
+burn_ratio = 0.2
+burn_duration = 3.0

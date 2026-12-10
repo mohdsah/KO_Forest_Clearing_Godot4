@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CharacterClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/attributes/character_class_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rogue"
+display_name = "Rogue"
+role = "Fast assassin / critical hits"
+description = "Light leather and quick blades. Attacks fastest, crits most often and outruns everyone."
+tunic_color = Color(0.2, 0.42, 0.24, 1)
+starting_items = PackedStringArray("sword_long", "armor_leather", "helmet_cap", "cape_blue")
+skills = PackedStringArray("quick_strike", "critical_shot", "evasion")
+base_strength = 12
+base_dexterity = 20
+base_intelligence = 6
+base_health = 10
+strength_per_level = 1
+dexterity_per_level = 3
+intelligence_per_level = 0
+health_per_level = 1
+hp_base = 100.0
+hp_per_health = 9.0
+hp_per_level = 10.0
+mp_base = 40.0
+mp_per_intelligence = 4.0
+mp_per_level = 2.0
+attack_base = 9.0
+attack_per_strength = 1.0
+attack_per_dexterity = 0.7
+defense_base = 2.0
+magic_base = 0.0
+magic_per_intelligence = 0.5
+crit_base = 0.18
+crit_per_dexterity = 0.004
+evasion_base = 0.08
+evasion_per_dexterity = 0.003
+attack_interval = 0.8
+walk_speed = 3.9
+run_speed = 7.4

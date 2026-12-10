@@ -20,6 +20,7 @@ func _frames(n: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	load("res://characters/save/save_manager.gd").clear()
 	var main: Node = load("res://demo/Main.tscn").instantiate()
 	root.add_child(main)
 	var forest: Node = main.get_node("ForestMap")
@@ -31,6 +32,16 @@ func _run() -> void:
 	await _frames(30)
 	var rig: Node3D = player.get_node("CameraRig")
 	var combat: Node = player.get_node("Combat")
+	var skills: Node = player.get_node("Skills")
+	# 0: V4 class selection (first launch, no save)
+	var cs: Node = main.get("class_select")
+	if cs != null:
+		cs.call("select", "mage")
+		await _frames(10)
+		await _shot("00_class_select")
+		cs.call("select", "warrior")
+		cs.call("confirm")
+		await _frames(20)
 	# 1: knight from the front
 	rig.set("yaw", float(rig.get("yaw")) + PI)
 	rig.call("set_zoom", 3.6)
@@ -51,6 +62,55 @@ func _run() -> void:
 	await _frames(10)
 	await _shot("03_status_panel")
 	main.get_node("CharacterHUD").call("toggle_status")
+	# 6: V4 combat - attack + skill on a monster, damage numbers, target ring, touch skill arc
+	var mon: Node3D = null
+	for m in player.get_tree().get_nodes_in_group("monster"):
+		if String(m.get("zone").monster_type) == "kekoon":
+			mon = m
+			break
+	if mon != null:
+		mon.get_node("AI").set_physics_process(false)
+		mon.get_node("AI").set("desired_velocity", Vector3.ZERO)
+		var home: Vector3 = mon.get("zone").global_position
+		var d := (home - mon.global_position) * Vector3(1, 0, 1)
+		var pp := mon.global_position + d.normalized() * 1.7
+		player.global_position = Vector3(pp.x, forest.call("get_ground_height", pp.x, pp.z) + 0.5, pp.z)
+		player.call("face_towards", mon.global_position - player.global_position)
+		rig.call("snap_to_target")
+		rig.call("set_zoom", 7.0)
+		rig.set("pitch", -0.35)
+		rig.call("orbit", 0.0, 0.0, 0.0)
+		await _frames(20)
+		player.call("face_towards", mon.global_position - player.global_position)
+		mon.get_node("Health").call("reset", 2000.0)
+		combat.call("set_target", mon, false)
+		print("combat shot distance: ", player.global_position.distance_to(mon.global_position))
+		combat.call("perform_attack")
+		await _frames(16)
+		skills.call("use_slot", 1)
+		await _frames(6)
+		await _shot("06_combat_touch")
+		main.get_node("TouchControls").call("set_shown", false)
+		await _frames(40)
+		skills.call("use_slot", 0)
+		await _frames(8)
+		await _shot("07_combat_desktop_hotbar")
+		# 8: mage casting Fireball (other monsters frozen so the shot is staged)
+		for o in player.get_tree().get_nodes_in_group("monster"):
+			o.get_node("AI").set_physics_process(false)
+			o.get_node("AI").set("desired_velocity", Vector3.ZERO)
+		load("res://characters/classes/character_class_manager.gd").apply_class(player, "mage")
+		await _frames(10)
+		var pm := mon.global_position + d.normalized() * 8.0
+		player.global_position = Vector3(pm.x, forest.call("get_ground_height", pm.x, pm.z) + 0.5, pm.z)
+		player.call("face_towards", mon.global_position - player.global_position)
+		rig.call("snap_to_target")
+		combat.call("set_target", mon, false)
+		await _frames(20)
+		print("fireball: ", skills.call("use_slot", 0))
+		await _frames(14)
+		await _shot("08_mage_fireball")
+		load("res://characters/classes/character_class_manager.gd").apply_class(player, "warrior")
 	main.get_node("TouchControls").call("set_shown", false)
 	# 4: camera among trees (foliage camera fade, MED/HIGH)
 	forest.call("set_quality", 1)

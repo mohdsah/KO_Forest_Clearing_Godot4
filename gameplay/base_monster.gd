@@ -9,6 +9,7 @@ extends CharacterBody3D
 signal died(killer: Node)
 
 const DB = preload("res://gameplay/monster_database.gd")
+const Calc = preload("res://characters/combat/damage_calculator.gd")
 const Stats = preload("res://gameplay/monster_stats.gd")
 
 @export var corpse_time := 3.0
@@ -20,6 +21,15 @@ var zone: Node3D
 var is_dead := false
 var _gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var _last_hp := -1.0
+var killed_by: Node
+# V4 status effects
+var _slow_mult := 1.0
+var _slow_t := 0.0
+var _stun_t := 0.0
+var _burn_t := 0.0
+var _burn_dps := 0.0
+var _burn_tick := 0.0
+var _burn_source: Node
 
 @onready var model: Node3D = $Model
 @onready var health: Node = $Health
@@ -69,7 +79,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	else:
 		velocity.y = 0.0
-	var dv: Vector3 = Vector3.ZERO if is_dead or ai == null else ai.get(&"desired_velocity")
+	_update_statuses(delta)
+	var dv: Vector3 = Vector3.ZERO if is_dead or ai == null or _stun_t > 0.0 else ai.get(&"desired_velocity") * _slow_mult
 	velocity.x = dv.x
 	velocity.z = dv.z
 	move_and_slide()
@@ -94,13 +105,84 @@ func _update_label() -> void:
 
 
 func _on_damaged(_amount: float, _source: Node) -> void:
-	model.call(&"play_hit")
+	model.call(&"play_hit", true)          # V4: flash + flinch
+
+
+# -------------------------------------------------------------- V4: combat
+func get_combat_stats() -> Dictionary:
+	if stats == null:
+		return {"level": level}
+	var def := stats.defense_at(level)
+	return {"level": level, "attack": stats.damage_at(level), "magic_power": stats.damage_at(level),
+		"defense": def, "magic_defense": def * stats.magic_defense_ratio,
+		"crit_chance": stats.crit_chance, "evasion": stats.evasion}
+
+
+func is_stunned() -> bool:
+	return _stun_t > 0.0
+
+
+func apply_slow(mult: float, duration: float) -> void:
+	_slow_mult = clampf(mult, 0.1, 1.0)
+	_slow_t = maxf(_slow_t, duration)
+	model.call(&"set_tint", Color(0.6, 0.8, 1.3))
+
+
+func apply_stun(duration: float) -> void:
+	_stun_t = maxf(_stun_t, duration)
+
+
+## Damage over time; ticks once per second, credited to `source`.
+func apply_burn(dps: float, duration: float, source: Node) -> void:
+	_burn_dps = maxf(0.0, dps)
+	_burn_t = maxf(_burn_t, duration)
+	_burn_source = source
+	model.call(&"set_tint", Color(1.4, 0.75, 0.5))
+
+
+func get_status_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	if _slow_t > 0.0:
+		out.append("Slowed")
+	if _stun_t > 0.0:
+		out.append("Stunned")
+	if _burn_t > 0.0:
+		out.append("Burning")
+	return out
+
+
+func _update_statuses(delta: float) -> void:
+	if is_dead:
+		return
+	if _stun_t > 0.0:
+		_stun_t -= delta
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow_mult = 1.0
+			if _burn_t <= 0.0:
+				model.call(&"set_tint", Color.WHITE)
+	if _burn_t > 0.0:
+		_burn_t -= delta
+		_burn_tick += delta
+		if _burn_tick >= 1.0:
+			_burn_tick -= 1.0
+			var dealt: float = health.call(&"take_damage", _burn_dps, _burn_source if is_instance_valid(_burn_source) else null, true)
+			var fb := get_tree().get_first_node_in_group(&"combat_feedback")
+			if fb != null and dealt > 0.0:
+				fb.call(&"show_damage", global_position + Vector3.UP * 1.6, dealt, false, Color(1.0, 0.55, 0.2))
+		if _burn_t <= 0.0 and _slow_t <= 0.0:
+			model.call(&"set_tint", Color.WHITE)
 
 
 func _on_died(killer: Node) -> void:
 	if is_dead:
 		return
 	is_dead = true
+	# Kill credit: the attacker that landed the killing blow (or the last one).
+	if killer == null:
+		killer = health.get(&"last_attacker")
+	killed_by = killer
 	ai.call(&"kill")
 	collision_layer = 0
 	label.visible = false

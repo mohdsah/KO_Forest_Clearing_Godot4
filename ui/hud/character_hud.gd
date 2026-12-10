@@ -8,6 +8,9 @@ extends CanvasLayer
 const Style = preload("res://ui/hud/medieval_style.gd")
 const Item = preload("res://characters/equipment/equipment_item.gd")
 const Db = preload("res://characters/equipment/item_database.gd")
+const Slot = preload("res://ui/hud/skill_slot.gd")
+
+signal change_class_requested
 
 var player: Node
 var attributes: Node
@@ -27,10 +30,22 @@ var _status_box: VBoxContainer
 var _death: Label
 var _toast: Label
 var _toast_t := 0.0
+# V4
+var skills: Node
+var hotbar: HBoxContainer
+var slots: Array = []
+var _log: VBoxContainer
+var _cast_bar: ProgressBar
+var _buffs: Label
+var _target_status: Label
+var _notice: Label
+var _notice_t := 0.0
+const LOG_LINES := 5
 
 
 func _ready() -> void:
 	layer = 5
+	add_to_group(&"character_hud")
 	_build_player_frame()
 	_build_exp_bar()
 	_build_target_frame()
@@ -47,6 +62,7 @@ func _ready() -> void:
 	_toast.offset_top = 130
 	_toast.visible = false
 	add_child(_toast)
+	_build_v4()
 
 
 func bind(p: Node) -> void:
@@ -62,6 +78,14 @@ func bind(p: Node) -> void:
 	attributes.connect(&"died", func(): _death.visible = true)
 	attributes.connect(&"respawned", func(): _death.visible = false)
 	equipment.connect(&"equipment_changed", func(_s: int, _i: Resource): _refresh_status())
+	skills = p.get_node_or_null(^"Skills")
+	if skills != null:
+		skills.connect(&"skills_changed", _refresh_hotbar)
+		_refresh_hotbar()
+	attributes.connect(&"class_changed", func(_c: String): _refresh_all())
+	var fb := get_tree().get_first_node_in_group(&"combat_feedback")
+	if fb != null:
+		fb.connect(&"logged", add_log)
 	_refresh_all()
 
 
@@ -162,6 +186,114 @@ func _refresh_bars() -> void:
 	Style.set_bar(_exp, e, n, "EXP %d / %d  (%.1f%%)" % [e, n, 100.0 * e / maxf(n, 1)])
 
 
+# ------------------------------------------------------------------- V4 HUD
+func _build_v4() -> void:
+	# Hotbar (bottom centre, above the EXP bar)
+	hotbar = HBoxContainer.new()
+	hotbar.name = "Hotbar"
+	hotbar.add_theme_constant_override(&"separation", 8)
+	hotbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hotbar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hotbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hotbar.offset_bottom = -30
+	add_child(hotbar)
+	for i in 3:
+		var sl := Slot.new()
+		sl.slot = i
+		sl.hotkey = str(i + 1)
+		sl.activated.connect(func(idx: int): if skills: skills.call(&"use_slot", idx))
+		hotbar.add_child(sl)
+		slots.append(sl)
+	# Combat log (bottom centre, above the hotbar) - like a classic chat/combat box
+	_log = VBoxContainer.new()
+	_log.name = "CombatLog"
+	_log.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_log.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_log.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_log.offset_bottom = -104
+	_log.custom_minimum_size = Vector2(460, 0)
+	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_log)
+	# Cast bar
+	_cast_bar = Style.bar(Color(0.55, 0.75, 1.0), 18)
+	_cast_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_cast_bar.custom_minimum_size = Vector2(300, 18)
+	_cast_bar.offset_left = -150
+	_cast_bar.offset_right = 150
+	_cast_bar.offset_top = 120
+	_cast_bar.offset_bottom = 138
+	_cast_bar.visible = false
+	add_child(_cast_bar)
+	# Active buffs under the player frame
+	_buffs = Style.label("", 14, Color(0.7, 0.9, 1.0))
+	_buffs.position = Vector2(18, 112)
+	add_child(_buffs)
+	# Target status effects under the target frame
+	_target_status = Style.label("", 14, Color(0.7, 0.85, 1.0))
+	_target_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	(_target_panel.get_child(0) as VBoxContainer).add_child(_target_status)
+	# Short notifications ("Not enough MP", "Target out of range")
+	_notice = Style.label("", 20, Color(1.0, 0.82, 0.5))
+	_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_notice.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_notice.offset_top = 80
+	_notice.visible = false
+	add_child(_notice)
+
+
+func _refresh_hotbar() -> void:
+	for i in slots.size():
+		slots[i].call(&"set_skill", skills.call(&"get_slot", i) if skills else null)
+
+
+func set_hotbar_visible(on: bool) -> void:
+	hotbar.visible = on
+
+
+func notify(text: String) -> void:
+	_notice.text = text
+	_notice.visible = true
+	_notice_t = 1.6
+
+
+func add_log(text: String, color := Color(0.95, 0.9, 0.75)) -> void:
+	var l := Style.label(text, 15, color)
+	_log.add_child(l)
+	while _log.get_child_count() > LOG_LINES:
+		var old := _log.get_child(0)
+		_log.remove_child(old)
+		old.queue_free()
+
+
+func log_text() -> String:
+	var parts: Array[String] = []
+	for c in _log.get_children():
+		parts.append((c as Label).text)
+	return "\n".join(parts)
+
+
+func _update_v4(delta: float) -> void:
+	if _notice_t > 0.0:
+		_notice_t -= delta
+		if _notice_t <= 0.0:
+			_notice.visible = false
+	if skills != null:
+		for i in slots.size():
+			var sk = skills.call(&"get_slot", i)
+			if sk != null:
+				slots[i].call(&"set_cooldown", skills.call(&"cooldown_ratio", sk.id), skills.call(&"cooldown_left", sk.id))
+		var casting = skills.get(&"casting")
+		_cast_bar.visible = casting != null
+		if casting != null:
+			Style.set_bar(_cast_bar, skills.call(&"cast_progress"), 1.0, "Casting %s" % casting.display_name)
+	if attributes != null:
+		var mods: Dictionary = attributes.get(&"modifiers")
+		var parts: Array[String] = []
+		for m in mods.values():
+			parts.append("%s %ds" % [m["name"], int(ceil(m["time"]))])
+		_buffs.text = "  ".join(parts)
+
+
 func _refresh_status() -> void:
 	for c in _status_box.get_children():
 		_status_box.remove_child(c)
@@ -170,6 +302,9 @@ func _refresh_status() -> void:
 		return
 	var a := attributes
 	_status_box.add_child(Style.label("Character Status", 22, Style.GOLD))
+	var cc := Style.button("Change class", 15)
+	cc.pressed.connect(func(): change_class_requested.emit())
+	_status_box.add_child(cc)
 	_status_box.add_child(Style.label("%s   Lv %d %s" % [a.get(&"character_name"), a.get(&"level"), a.get(&"class_data").display_name], 17))
 	_status_box.add_child(Style.label("Stat points: %d" % a.get(&"stat_points"), 16, Style.GOLD))
 	for stat in ["strength", "dexterity", "intelligence", "health"]:
@@ -223,6 +358,7 @@ func _on_level_up(level: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_v4(delta)
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t <= 0.0:
@@ -234,6 +370,7 @@ func _process(delta: float) -> void:
 		var th = t.get_node_or_null(^"Health")
 		_target_panel.visible = true
 		_target_name.text = t.call(&"get_display_name") if t.has_method(&"get_display_name") else String(t.name)
+		_target_status.text = ", ".join(t.call(&"get_status_names")) if t.has_method(&"get_status_names") else ""
 		if th != null:
 			Style.set_bar(_target_hp, th.get(&"health"), th.get(&"max_health"), "%d / %d" % [int(ceil(th.get(&"health"))), int(th.get(&"max_health"))])
 	else:

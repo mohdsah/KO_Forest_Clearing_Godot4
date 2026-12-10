@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "staff_oak"
+display_name = "Oak Staff"
+slot = 2
+placeholder_kind = "staff"
+attack = 4.0
+intelligence = 4
+max_mp = 30.0

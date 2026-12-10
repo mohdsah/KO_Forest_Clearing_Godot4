@@ -68,6 +68,9 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
 		_combat_line(),
-		"WASD move · Shift run · Space jump · LMB click-move · RMB orbit · wheel zoom",
-		"Click/tap monster = target · Tab nearest · F attack · R walk/run · C status · Esc clear",
-		"1/2/3 quality LOW/MED/HIGH · F4 zone debug · F6 touch UI · F3 hide"])
+		"WASD move · Shift run · Space jump",
+		"LMB click-move · RMB orbit · wheel zoom",
+		"Click monster = target (again = attack)",
+		"Tab cycle · F attack · 1/2/3 skills",
+		"R walk/run · C status · F6 touch UI",
+		"F7/F8/F9 quality · F4 zones · F3 hide"])

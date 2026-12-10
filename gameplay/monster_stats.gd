@@ -21,6 +21,12 @@ extends Resource
 ## Delay between the attack animation starting and the hit landing.
 @export var attack_windup := 0.35
 @export var exp_reward := 20
+# V4 combat stats (DamageCalculator)
+@export var base_defense := 4.0
+@export var defense_per_level := 1.5
+@export var magic_defense_ratio := 0.6
+@export_range(0.0, 0.5) var evasion := 0.04
+@export_range(0.0, 0.5) var crit_chance := 0.05
 
 @export_group("Behaviour")
 @export var walk_speed := 2.0
@@ -41,3 +47,8 @@ func max_health_at(level: int) -> float:
 
 func damage_at(level: int) -> float:
 	return base_damage + damage_per_level * (level - 1)
+
+
+func defense_at(level: int) -> float:
+	return base_defense + defense_per_level * (level - 1)
+

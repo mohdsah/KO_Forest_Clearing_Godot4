@@ -22,6 +22,8 @@ signal respawned
 @export var spawn_faction := "karus"
 
 var run_toggled := false
+## V4: true while a full-screen menu (class select) is open.
+var input_locked := false
 var virtual_move := Vector2.ZERO
 var _click_target = null
 var _press_pos := Vector2.ZERO
@@ -53,7 +55,8 @@ static func ensure_input_actions() -> void:
 		&"move_forward": [KEY_W, KEY_UP], &"move_back": [KEY_S, KEY_DOWN],
 		&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT],
 		&"jump": [KEY_SPACE], &"run": [KEY_SHIFT], &"toggle_run": [KEY_R],
-		&"attack": [KEY_F], &"target_nearest": [KEY_TAB], &"status_panel": [KEY_C]}
+		&"attack": [KEY_F], &"target_nearest": [KEY_TAB], &"status_panel": [KEY_C],
+		&"skill_1": [KEY_1], &"skill_2": [KEY_2], &"skill_3": [KEY_3]}
 	for action in map:
 		if InputMap.has_action(action):
 			continue
@@ -95,6 +98,8 @@ func stop_moving() -> void:
 
 
 func get_move_input() -> Vector2:
+	if input_locked:
+		return Vector2.ZERO
 	var v := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	if virtual_move != Vector2.ZERO:
 		v = virtual_move

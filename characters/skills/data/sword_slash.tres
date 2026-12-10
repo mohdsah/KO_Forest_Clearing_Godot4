@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sword_slash"
+display_name = "Sword Slash"
+description = "A fast slash: 140% attack damage, +10% critical chance."
+class_id = "warrior"
+short_label = "SS"
+color = Color(1, 0.75, 0.3, 1)
+kind = 0
+target_type = 0
+mp_cost = 6.0
+cooldown = 2.5
+skill_range = 2.8
+power = 1.4
+crit_bonus = 0.1

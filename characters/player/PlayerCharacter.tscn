@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://characters/player/player_character.gd" id="1"]
 [ext_resource type="Script" path="res://gameplay/creature_model.gd" id="2"]
@@ -6,7 +6,8 @@
 [ext_resource type="Script" path="res://characters/attributes/character_attributes.gd" id="4"]
 [ext_resource type="Script" path="res://characters/equipment/equipment_manager.gd" id="5"]
 [ext_resource type="Script" path="res://characters/animation/character_animator.gd" id="6"]
-[ext_resource type="Script" path="res://characters/player/player_combat.gd" id="7"]
+[ext_resource type="Script" path="res://characters/combat/combat_manager.gd" id="7"]
+[ext_resource type="Script" path="res://characters/skills/skill_manager.gd" id="9"]
 [ext_resource type="Script" path="res://characters/player/player_camera.gd" id="8"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
@@ -44,6 +45,9 @@ script = ExtResource("6")
 
 [node name="Combat" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Skills" type="Node" parent="."]
+script = ExtResource("9")
 
 [node name="CameraRig" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)

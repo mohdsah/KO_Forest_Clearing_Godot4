@@ -17,8 +17,10 @@ signal target_acquired(target: Node3D)
 signal target_lost
 signal attack_started(target: Node3D)
 signal attack_landed(target: Node3D, damage: float)
+signal attack_missed(target: Node3D)
 
 const Stats = preload("res://gameplay/monster_stats.gd")
+const Calc = preload("res://characters/combat/damage_calculator.gd")
 
 enum State { IDLE, PATROL, ALERT, CHASE, ATTACK, RETURN, DEAD }
 const STATE_NAMES := ["Idle", "Patrol", "Alert", "Chase", "Attack", "Return", "Dead"]
@@ -184,18 +186,40 @@ func _update_attack(delta: float) -> void:
 		if _windup < 0.0:
 			# Hit lands only if the target is still in reach.
 			if _target_valid() and _dist_flat(body.global_position, target.global_position) <= stats.attack_range * 1.35:
-				var dmg: float = stats.damage_at(level) * _rng.randf_range(0.85, 1.15)
-				var th := target.get_node_or_null(^"Health")
-				if th != null:
-					th.call(&"take_damage", dmg, body)
-				elif target.has_method(&"take_damage"):
-					target.call(&"take_damage", dmg, body)
-				attack_landed.emit(target, dmg)
+				_land_hit()
+		return
+	if body.has_method(&"is_stunned") and body.call(&"is_stunned"):
 		return
 	if _cooldown <= 0.0 and _target_valid():
 		_cooldown = stats.attack_cooldown
 		_windup = stats.attack_windup
 		attack_started.emit(target)
+
+
+## V4: monster hits go through the shared DamageCalculator (defence, miss,
+## crit, level difference). Players expose Attributes.get_combat_stats().
+func _land_hit() -> void:
+	var mine: Dictionary = body.call(&"get_combat_stats") if body.has_method(&"get_combat_stats") else {"level": level, "attack": stats.damage_at(level)}
+	var attrs := target.get_node_or_null(^"Attributes")
+	var theirs: Dictionary = attrs.call(&"get_combat_stats") if attrs != null else {"level": 1}
+	var res := Calc.calculate(mine, theirs, Calc.Kind.PHYSICAL, {"rng": _rng})
+	var fb := body.get_tree().get_first_node_in_group(&"combat_feedback")
+	if not res["hit"]:
+		attack_missed.emit(target)
+		if fb != null:
+			fb.call(&"show_text", target.global_position + Vector3.UP * 2.0, "MISS", Color(0.8, 0.8, 0.8))
+		return
+	var dmg: float = res["amount"]
+	var th := target.get_node_or_null(^"Health")
+	var dealt := dmg
+	if th != null:
+		dealt = th.call(&"take_damage", dmg, body, true)
+	elif target.has_method(&"take_damage"):
+		target.call(&"take_damage", dmg, body)
+	if fb != null:
+		fb.call(&"show_damage", target.global_position + Vector3.UP * 2.0, dealt, res["crit"], Color(1.0, 0.3, 0.25))
+		fb.call(&"log_line", "%s hits you for %d%s" % [stats.display_name, int(round(dealt)), " (critical)" if res["crit"] else ""], Color(1.0, 0.5, 0.45))
+	attack_landed.emit(target, dealt)
 
 
 func _lose_target() -> void:

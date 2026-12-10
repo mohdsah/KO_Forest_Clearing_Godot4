@@ -1,6 +1,8 @@
-# Knight Online – Forest Clearing V3 (Godot 4.7)
+# Knight Online – Forest Clearing V4 (Godot 4.7)
 
-V3 adds a reusable MMORPG player character: `characters/player/PlayerCharacter.tscn` with attributes, equipment, animation state machine, camera, HUD and Android touch controls. See CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md and TEST_REPORT_V3.md (90/90 automated checks in Godot 4.7.2). V2 history is in CHANGELOG.md.
+V4 adds classic target-based combat and four classes (Warrior, Rogue, Mage, Priest) with 12 skills, a central DamageCalculator, monster defence/status effects, a combat HUD (hotbar, cast bar, combat log, damage numbers), Android skill buttons and a class selection screen saved locally. See CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md and TEST_REPORT_V4.md (V3 90/90 + V4 127/127 automated checks in Godot 4.7.2). Screenshots: docs/V4_screenshots.png.
+
+V3 added a reusable MMORPG player character: `characters/player/PlayerCharacter.tscn` with attributes, equipment, animation state machine, camera, HUD and Android touch controls. See CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md and TEST_REPORT_V3.md (90/90 automated checks in Godot 4.7.2). V2 history is in CHANGELOG.md.
 
 Run tests: `GODOT=/path/to/godot tests/run_tests.sh`
 
@@ -14,11 +16,12 @@ A fantasy forest clearing map in the style of classic Knight Online, with a thir
 | Left click | Click-to-move (KO style) |
 | Right-drag, mouse wheel | Orbit and zoom the camera |
 | Touch | Left half = virtual stick, right half = orbit |
-| Click / tap a monster | Target it, walk to it and auto-attack |
-| Tab / F / Esc | Target the nearest monster / attack / clear the target |
+| Click / tap a monster | Select it as target (click/tap it again = walk to it and auto-attack) |
+| Tab / F / Esc | Cycle targets / attack the target (or the nearest monster) / clear the target |
+| 1 / 2 / 3 | Use hotbar skills 1–3 of your class |
 | R / C | Toggle walk/run / character status panel |
-| Touch | Joystick + ATK, RUN, TGT and STAT buttons (F6 shows them on desktop) |
-| 1 / 2 / 3 | Switch quality to LOW / MEDIUM / HIGH at runtime |
+| Touch | Joystick + ATK, 3 skill buttons around ATK, RUN, TGT and STAT (F6 shows them on desktop) |
+| F7 / F8 / F9 | Switch quality to LOW / MEDIUM / HIGH at runtime (moved from 1/2/3 in V4) |
 | F4 / F3 | Show spawn-zone debug rings / hide the HUD |
 
 ## Map layout (200 × 200 m)

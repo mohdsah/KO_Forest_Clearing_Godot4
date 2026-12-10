@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/class_select/class_select.gd" id="1"]
+
+[node name="ClassSelect" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1")

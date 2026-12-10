@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/skills/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "evasion"
+display_name = "Evasion"
+description = "Become hard to hit: +35% evasion for 8 seconds."
+class_id = "rogue"
+short_label = "EV"
+color = Color(0.7, 0.7, 1, 1)
+kind = 3
+target_type = 1
+mp_cost = 12.0
+cooldown = 30.0
+buff_stat = "evasion"
+buff_add = 0.35
+buff_duration = 8.0

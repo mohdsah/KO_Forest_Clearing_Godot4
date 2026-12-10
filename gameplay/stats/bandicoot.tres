@@ -20,3 +20,5 @@ run_speed = 4.2
 aggressive = false
 detection_radius = 6.0
 exp_reward = 12
+base_defense = 2.0
+evasion = 0.1

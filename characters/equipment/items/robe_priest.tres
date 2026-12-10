@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "robe_priest"
+display_name = "Vestment"
+slot = 1
+placeholder_kind = "armor_leather"
+tint = Color(1.6, 1.55, 1.4, 1)
+defense = 6.0
+intelligence = 2
+max_hp = 20.0
