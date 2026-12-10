@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "staff_crystal"
+display_name = "Crystal Staff"
+description = "A staff crowned with a clear crystal that hums with power."
+item_type = 0
+rarity = 2
+max_stack = 1
+buy_price = 0
+sell_price = 190
+required_level = 4
+allowed_classes = PackedStringArray("mage", "priest")
+icon_kind = "staff"
+icon_color = Color(0.5, 0.85, 1.0, 1)
+attack = 6.0
+intelligence = 6
+magic_power = 12.0
+max_mp = 50.0
+slot = 2
+placeholder_kind = "staff"
+tint = Color(0.7, 0.9, 1.6, 1)

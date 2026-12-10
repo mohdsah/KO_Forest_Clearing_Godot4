@@ -1,5 +1,28 @@
 # Changelog
 
+## V5.0 (2026-12-11) – Inventory & Equipment
+
+Built on V4.1 (commit be62e89). Details: TECHNICAL_AUDIT_V5.md, TEST_REPORT_V5.md. V3/V4 history: CHANGELOG_V3.md, CHANGELOG_V4.md.
+
+### Added
+- **ItemData** resource (`characters/items/item_data.gd`): id, name, description, procedural icon, type (Weapon, Armor, Helmet, Shield, Gloves, Boots, Accessory, HP Potion, MP Potion, Quest Item, Miscellaneous), rarity (Common → Legendary, with colours), max stack, buy/sell price, required level, class restrictions, stat bonuses (incl. new `magic_power`), potion restore + cooldown. `EquipmentItem` now extends it, so all V3/V4 items keep working.
+- **ItemDatabase**: 37 items – the 15 existing pieces of equipment (now with descriptions, prices, rarity, class rules) plus 13 new (Steel Dagger, Rune Blade, Crystal Staff, gloves, boots, earring, necklace, 2 rings, 2 belts) and 9 non-equipment items (4 potions, quest item Wolf Fang, 4 crafting/misc drops).
+- **Original procedural icons** (`item_icons.gd`): 64×64 icons drawn in code per item kind, tinted by item colour, background by rarity. No external art.
+- **InventoryManager** (`characters/inventory/`, node `Inventory` on the player): 30 slots (6×5), add/remove, stacking, move/merge/swap, split, selection, "Inventory full" signal + notice, gold wallet (no negative balance), potion use with shared cooldown per HP/MP type, 2 quick slots.
+- **Equipment**: 12 slots – Main Hand, Off Hand, Helmet, Chest Armor, Gloves, Boots, Earrings, Necklace, Ring 1, Ring 2, Belt, plus the existing Cape. Equip/unequip/swap through the inventory with class, level and slot validation, two-hand/shield rule, inventory-space check, immediate stat recalculation and model visuals on the socket slots.
+- **Loot** (`gameplay/loot/`): a loot table per monster type (8 `.tres`), gold + item rolls with rarity weights, ground drops with name label in rarity colour and a light pillar for Rare+, pickup by click/tap (walks over when too far) or Z, pickup distance check, single pickup, timeout with blinking. Rewards are granted only once per death.
+- **Merchant Aldric** (test vendor NPC with market stall) in the clearing; shop window to buy, SELL button to sell; quest items cannot be sold; gold and space validated; transaction notices.
+- **UI**: inventory + equipment window (I/B, Esc, X), item details/tooltip, rarity borders, gold, Use/Equip, Split, Unequip, Sell; responsive scaling; tap-to-select / tap-to-move for touch. HUD: potion quick slots (4/5), Bag button, gold. Touch: HP, MP, BAG and PICK buttons.
+- **Save**: versioned JSON `user://ko_forest_save.json` (version 5) with inventory, equipment, gold, quick slots; atomic write + `.bak`; corrupt file → backup; ids/slots/quantities validated; V4 `.cfg` migrated; autosave 3 s after changes and on Android pause / focus loss / close.
+- New characters get 5 HP + 5 MP potions and 50 gold.
+- Tests: `tests/v5_test_runner.gd` (116 checks); `run_tests.sh` runs V3 + V4 + V5.
+
+### Changed
+- Class change moves found/bought equipment into the bag (free class-kit items are replaced); it is refused if the bag has no room.
+- Plate Armor requirement lowered from level 3 to 1 (it is the Warrior's starting armour).
+- Combat picking also hits loot and NPCs (physics layer 5). Mouse events emulated from a touch are ignored by the combat picker, so one tap no longer counts twice.
+- Loot from earlier kills is cleared between V4 test cases (test hygiene only).
+
 ## V2.0 (2026-12-11)
 
 Built on V1: the terrain, the movement/camera controller, the quality presets and the HUD are kept, and the scene structure is unchanged. One node (`Props`) is new.

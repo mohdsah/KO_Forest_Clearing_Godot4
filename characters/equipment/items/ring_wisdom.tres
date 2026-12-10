@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ring_wisdom"
+display_name = "Ring of Wisdom"
+description = "A silver ring with a blue stone."
+item_type = 6
+rarity = 1
+max_stack = 1
+buy_price = 250
+sell_price = 60
+required_level = 1
+icon_kind = "ring"
+icon_color = Color(0.3, 0.55, 1.0, 1)
+intelligence = 2
+magic_power = 6.0
+slot = 9

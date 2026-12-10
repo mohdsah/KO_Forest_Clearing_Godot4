@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "boots_iron"
+display_name = "Iron Greaves"
+description = "Heavy greaves that protect the shins."
+item_type = 5
+rarity = 1
+max_stack = 1
+buy_price = 200
+sell_price = 50
+required_level = 2
+allowed_classes = PackedStringArray("warrior", "priest")
+icon_kind = "boots"
+icon_color = Color(0.7, 0.72, 0.78, 1)
+defense = 4.0
+max_hp = 15.0
+slot = 6

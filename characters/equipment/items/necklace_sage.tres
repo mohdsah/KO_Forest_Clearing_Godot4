@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "necklace_sage"
+display_name = "Sage Necklace"
+description = "A pendant used by forest sages."
+item_type = 6
+rarity = 2
+max_stack = 1
+buy_price = 0
+sell_price = 120
+required_level = 3
+allowed_classes = PackedStringArray("mage", "priest")
+icon_kind = "necklace"
+icon_color = Color(0.3, 0.75, 1.0, 1)
+intelligence = 3
+max_mp = 30.0
+magic_power = 4.0
+slot = 8

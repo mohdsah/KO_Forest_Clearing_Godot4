@@ -6,6 +6,16 @@
 script = ExtResource("1")
 id = "shield_round"
 display_name = "Round Shield"
+description = "A light wooden buckler with an iron boss."
+item_type = 3
+rarity = 0
+max_stack = 1
+buy_price = 90
+sell_price = 22
+required_level = 1
+allowed_classes = PackedStringArray("warrior", "priest")
+icon_kind = "shield_round"
+icon_color = Color(0.55, 0.38, 0.2, 1)
+defense = 6.0
 slot = 3
 placeholder_kind = "shield_round"
-defense = 6.0

@@ -112,6 +112,73 @@ func _run() -> void:
 		await _shot("08_mage_fireball")
 		load("res://characters/classes/character_class_manager.gd").apply_class(player, "warrior")
 	main.get_node("TouchControls").call("set_shown", false)
+	# V5 -------------------------------------------------------------
+	var inv: Node = player.get_node("Inventory")
+	inv.call("clear")
+	for e in [["potion_hp_small", 14], ["potion_mp_small", 9], ["potion_hp_large", 3], ["rune_blade", 1], ["staff_crystal", 1], ["gloves_gauntlet", 1],
+			["boots_iron", 1], ["ring_power", 1], ["necklace_sage", 1], ["belt_warlord", 1], ["earring_garnet", 1], ["wolf_fang", 6], ["kekoon_silk", 42],
+			["werewolf_claw", 2], ["bulture_feather", 11], ["dagger_steel", 1]]:
+		inv.call("add_item", e[0], e[1])
+	inv.call("add_gold", 1250)
+	player.get_node("Attributes").set("level", 6)
+	player.get_node("Attributes").call("recalculate")
+	inv.call("use_at", inv.call("find_item", "gloves_gauntlet"))
+	inv.call("use_at", inv.call("find_item", "ring_power"))
+	inv.call("use_at", inv.call("find_item", "belt_warlord"))
+	var win: Node = main.get_node("InventoryWindow")
+	# 9: loot on the ground (a monster killed next to the player)
+	var lm: Node3D = null
+	for m in player.get_tree().get_nodes_in_group("monster"):
+		if String(m.get("zone").monster_type) == "werewolf" and not m.get("is_dead"):
+			lm = m
+			break
+	if lm != null:
+		lm.get_node("AI").set_physics_process(false)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		lm.set("_loot_rng", rng)
+		var hm: Vector3 = lm.get("zone").global_position
+		var dv := (hm - lm.global_position) * Vector3(1, 0, 1)
+		var pl := lm.global_position + dv.normalized() * 4.5
+		player.global_position = Vector3(pl.x, forest.call("get_ground_height", pl.x, pl.z) + 0.5, pl.z)
+		player.call("face_towards", lm.global_position - player.global_position)
+		rig.call("snap_to_target")
+		rig.call("set_zoom", 7.5)
+		rig.set("pitch", -0.4)
+		rig.call("orbit", 0.0, 0.0, 0.0)
+		lm.get_node("Health").call("take_damage", 999999.0, player, true)
+		lm.call("drop_loot")
+		var extra = load("res://gameplay/loot/loot_drop.gd")
+		extra.spawn(main.get("loot_root"), lm.global_position + Vector3(1.4, 0, -0.6), "belt_warlord", 1, 0)
+		extra.spawn(main.get("loot_root"), lm.global_position + Vector3(-1.2, 0, 0.8), "potion_hp_small", 2, 0)
+		await _frames(50)
+		await _shot("09_loot_drops")
+	# 10: inventory + equipment window
+	win.call("open")
+	inv.call("select", inv.call("find_item", "rune_blade"))
+	await _frames(10)
+	await _shot("10_inventory_equipment")
+	win.call("close")
+	# 11: merchant + shop
+	var vendor: Node3D = main.get("vendor")
+	var vp3: Vector3 = vendor.global_position + vendor.global_transform.basis.z * 5.0
+	player.global_position = vp3 + Vector3.UP * 0.5
+	player.call("face_towards", vendor.global_position - player.global_position)
+	rig.call("snap_to_target")
+	rig.call("set_zoom", 6.0)
+	rig.set("pitch", -0.2)
+	rig.call("orbit", 0.0, 0.0, 0.0)
+	await _frames(30)
+	await _shot("11_merchant")
+	win.call("open_shop", vendor)
+	await _frames(10)
+	await _shot("12_shop")
+	win.call("close")
+	# 13: touch HUD with potion / bag / pick buttons
+	main.get_node("TouchControls").call("set_shown", true)
+	await _frames(10)
+	await _shot("13_touch_v5")
+	main.get_node("TouchControls").call("set_shown", false)
 	# 4: camera among trees (foliage camera fade, MED/HIGH)
 	forest.call("set_quality", 1)
 	var p := Vector3(44.0, 0.0, -2.0)

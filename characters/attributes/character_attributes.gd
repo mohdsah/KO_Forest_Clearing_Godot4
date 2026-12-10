@@ -118,7 +118,7 @@ func recalculate() -> void:
 	defense = c.defense_base + c.defense_per_health * health_stat + float(bonus.get("defense", 0.0))
 	hp_regen = c.hp_regen_base + c.hp_regen_per_health * health_stat
 	mp_regen = c.mp_regen_base + c.mp_regen_per_intelligence * intelligence
-	magic_power = c.magic_base + c.magic_per_intelligence * intelligence
+	magic_power = c.magic_base + c.magic_per_intelligence * intelligence + float(bonus.get("magic_power", 0.0))
 	magic_defense = c.magic_defense_per_intelligence * intelligence + defense * 0.25
 	crit_chance = c.crit_base + c.crit_per_dexterity * dexterity
 	evasion = c.evasion_base + c.evasion_per_dexterity * dexterity
@@ -181,6 +181,16 @@ func use_mp(cost: float) -> bool:
 	mp -= cost
 	mp_changed.emit(mp, max_mp)
 	return true
+
+
+## V5 (potions): returns the MP actually restored.
+func restore_mp(amount: float) -> float:
+	if is_dead() or amount <= 0.0 or mp >= max_mp:
+		return 0.0
+	var before := mp
+	mp = minf(max_mp, mp + amount)
+	mp_changed.emit(mp, max_mp)
+	return mp - before
 
 
 func restore_full() -> void:

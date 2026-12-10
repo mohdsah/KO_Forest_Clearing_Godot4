@@ -6,6 +6,16 @@
 script = ExtResource("1")
 id = "shield_kite"
 display_name = "Kite Shield"
+description = "A tall shield covering the whole flank."
+item_type = 3
+rarity = 0
+max_stack = 1
+buy_price = 180
+sell_price = 45
+required_level = 1
+allowed_classes = PackedStringArray("warrior")
+icon_kind = "shield"
+icon_color = Color(0.7, 0.18, 0.15, 1)
+defense = 10.0
 slot = 3
 placeholder_kind = "shield_kite"
-defense = 10.0

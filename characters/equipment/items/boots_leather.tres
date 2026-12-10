@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "boots_leather"
+display_name = "Leather Boots"
+description = "Soft boots for long hunts."
+item_type = 5
+rarity = 0
+max_stack = 1
+buy_price = 50
+sell_price = 12
+required_level = 1
+icon_kind = "boots"
+icon_color = Color(0.5, 0.32, 0.18, 1)
+defense = 2.0
+dexterity = 1
+slot = 6

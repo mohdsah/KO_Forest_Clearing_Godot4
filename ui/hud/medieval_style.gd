@@ -85,4 +85,9 @@ static func button(text: String, size := 16) -> Button:
 	btn.add_theme_stylebox_override(&"hover", h)
 	btn.add_theme_stylebox_override(&"pressed", h)
 	btn.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	# V5: visible (dimmed) frame for disabled buttons.
+	var d := panel_style(Color(0.12, 0.09, 0.06, 0.85), Color(0.35, 0.28, 0.16), 4)
+	d.set_content_margin_all(6)
+	btn.add_theme_stylebox_override(&"disabled", d)
+	btn.add_theme_color_override(&"font_disabled_color", Color(0.6, 0.55, 0.45))
 	return btn

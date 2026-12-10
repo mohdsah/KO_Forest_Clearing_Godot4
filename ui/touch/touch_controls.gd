@@ -18,12 +18,19 @@ var run_button: TButton
 var target_button: TButton
 var status_button: TButton
 var skill_buttons: Array = []
+## V5: quick potions, bag and loot pickup.
+var hp_button: TButton
+var mp_button: TButton
+var bag_button: TButton
+var pick_button: TButton
+var inventory: Node
 var skills: Node
 var _root: Control
 
 
 func _ready() -> void:
 	layer = 6
+	add_to_group(&"touch_controls")
 	_root = Control.new()
 	_root.name = "Root"
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -38,6 +45,12 @@ func _ready() -> void:
 	status_button = _button("STAT", 36.0, false)
 	for i in 3:
 		skill_buttons.append(_button("S%d" % (i + 1), 46.0, false))
+	hp_button = _button("HP", 34.0, false)
+	hp_button.tint = Color(0.9, 0.25, 0.22)
+	mp_button = _button("MP", 34.0, false)
+	mp_button.tint = Color(0.3, 0.45, 1.0)
+	bag_button = _button("BAG", 36.0, false)
+	pick_button = _button("PICK", 34.0, false)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	visible = force_visible or DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
@@ -70,6 +83,11 @@ func _layout() -> void:
 	run_button.position = c + Vector2(-300.0, 10.0) - run_button.size * 0.5
 	target_button.position = c + Vector2(0.0, -270.0) - target_button.size * 0.5
 	status_button.position = Vector2(vp.x - status_button.size.x - m, 200.0)
+	# V5: potions above the joystick-side of the skill arc, bag under STAT.
+	hp_button.position = c + Vector2(-300.0, -120.0) - hp_button.size * 0.5
+	mp_button.position = c + Vector2(-220.0, -200.0) - mp_button.size * 0.5
+	pick_button.position = c + Vector2(-400.0, -60.0) - pick_button.size * 0.5
+	bag_button.position = Vector2(vp.x - bag_button.size.x - m, 290.0)
 
 
 func bind(p: Node, h: Node = null) -> void:
@@ -82,6 +100,13 @@ func bind(p: Node, h: Node = null) -> void:
 	target_button.pressed.connect(func(): combat.call(&"target_nearest"))
 	if hud != null:
 		status_button.pressed.connect(func(): hud.call(&"toggle_status"))
+	hp_button.pressed.connect(func(): combat.call(&"use_potion_quick", 0))
+	mp_button.pressed.connect(func(): combat.call(&"use_potion_quick", 1))
+	pick_button.pressed.connect(func(): combat.call(&"pickup_nearest"))
+	bag_button.pressed.connect(func():
+		var ui := get_tree().get_first_node_in_group(&"inventory_ui")
+		if ui: ui.call(&"toggle"))
+	inventory = p.get_node_or_null(^"Inventory")
 	skills = p.get_node_or_null(^"Skills")
 	for i in skill_buttons.size():
 		var idx := i
@@ -107,6 +132,17 @@ func _refresh_skill_labels() -> void:
 func _process(_delta: float) -> void:
 	if not visible or skills == null:
 		return
+	if inventory != null:
+		for i in 2:
+			var b: TButton = hp_button if i == 0 else mp_button
+			var n: int = inventory.call(&"quick_count", i)
+			var t := ("HP %d" if i == 0 else "MP %d") % n
+			if b.text != t:
+				b.text = t
+				b.queue_redraw()
+			var idx: int = inventory.call(&"quick_index", i)
+			var it: Resource = inventory.call(&"get_item_at", idx) if idx >= 0 else null
+			b.call(&"set_cooldown", inventory.call(&"cooldown_ratio", it.item_type) if it else 0.0, inventory.call(&"cooldown_left", it.item_type) if it else 0.0)
 	for i in skill_buttons.size():
 		var sk = skills.call(&"get_slot", i)
 		if sk != null:

@@ -5,11 +5,23 @@ extends Node3D
 ## F7/F8/F9 quality LOW/MED/HIGH (moved from 1/2/3 in V4), F3 debug overlay,
 ## F4 spawn-zone debug, F6 show/hide touch controls on desktop.
 ## V4: class selection on first start (saved to user://), CombatFeedback.
+## V5: inventory/equipment window (I/B), loot drops, potions (4/5), pickup (Z),
+## test merchant, autosave (JSON, see SaveManager).
 
 const MONSTER_SCENE := preload("res://gameplay/BaseMonster.tscn")
 const CLASS_SELECT := preload("res://ui/class_select/ClassSelect.tscn")
 const ClassManager = preload("res://characters/classes/character_class_manager.gd")
 const Save = preload("res://characters/save/save_manager.gd")
+const InventoryWindowScript = preload("res://ui/inventory/inventory_window.gd")
+const VendorScript = preload("res://gameplay/npc/vendor_npc.gd")
+
+var inventory_window: CanvasLayer
+var vendor: Node3D
+var loot_root: Node3D
+var _save_dirty := false
+var _save_timer := 0.0
+## Seconds between autosaves after an inventory/equipment/gold change.
+const AUTOSAVE_DELAY := 3.0
 
 var class_select: Node
 
@@ -29,6 +41,21 @@ func _ready() -> void:
 	player.call(&"set_view_distance", forest.get_view_distance())
 	hud.call(&"bind", player)
 	touch.call(&"bind", player, hud)
+	# V5
+	loot_root = Node3D.new()
+	loot_root.name = "Loot"
+	loot_root.add_to_group(&"loot_root")
+	add_child(loot_root)
+	inventory_window = InventoryWindowScript.new()
+	inventory_window.name = "InventoryWindow"
+	add_child(inventory_window)
+	inventory_window.call(&"bind", player, hud)
+	hud.connect(&"inventory_requested", func(): inventory_window.call(&"toggle"))
+	_spawn_vendor(spawn)
+	var inv := player.get_node(^"Inventory")
+	inv.connect(&"changed", _mark_dirty)
+	inv.connect(&"gold_changed", func(_g: int): _mark_dirty())
+	player.get_node(^"Equipment").connect(&"equipment_changed", func(_s: int, _i: Resource): _mark_dirty())
 	debug_hud.call(&"bind", forest)
 	debug_hud.call(&"bind_player", player)
 	forest.get_spawn_manager().call(&"set_debug_visible", _debug_zones)
@@ -63,9 +90,52 @@ func open_class_select(cancellable := false) -> void:
 
 
 func _on_class_chosen(class_id: String) -> void:
-	ClassManager.apply_class(player, class_id)
-	Save.save_player(player)
+	if not ClassManager.apply_class(player, class_id):
+		hud.call(&"notify", "Inventory full - make room for your equipment first")
+	else:
+		_give_starter_supplies()
+		Save.save_player(player)
 	_on_class_select_closed()
+
+
+## V5: a few potions and some gold for a brand-new character.
+func _give_starter_supplies() -> void:
+	var inv := player.get_node(^"Inventory")
+	if inv.get_meta(&"starter_given", false) or int(inv.call(&"count", "potion_hp_small")) > 0 or int(inv.get(&"gold")) > 0:
+		return
+	inv.set_meta(&"starter_given", true)
+	inv.call(&"add_item", "potion_hp_small", 5)
+	inv.call(&"add_item", "potion_mp_small", 5)
+	inv.call(&"add_gold", 50)
+
+
+func _spawn_vendor(spawn: Transform3D) -> void:
+	var fwd := -spawn.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var side := fwd.cross(Vector3.UP).normalized()
+	var p := spawn.origin + fwd * 8.0 + side * 4.0
+	p.y = forest.get_ground_height(p.x, p.z)
+	vendor = VendorScript.new()
+	vendor.name = "Merchant"
+	add_child(vendor)
+	vendor.global_position = p
+	# Face the player's start position (the stall front is +Z).
+	var to := spawn.origin - p
+	vendor.rotation.y = atan2(to.x, to.z)
+
+
+func _mark_dirty() -> void:
+	_save_dirty = true
+	_save_timer = AUTOSAVE_DELAY
+
+
+func _process(delta: float) -> void:
+	if _save_dirty:
+		_save_timer -= delta
+		if _save_timer <= 0.0:
+			_save_dirty = false
+			Save.save_player(player)
 
 
 func _on_class_select_closed() -> void:
@@ -76,7 +146,10 @@ func _on_class_select_closed() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and player != null:
+	# V5: also save when Android pauses / the window loses focus, so the
+	# inventory is not lost when the app is closed from the task switcher.
+	if player != null and what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		_save_dirty = false
 		Save.save_player(player)
 
 

@@ -1,20 +1,21 @@
-# Knight Online – Forest Clearing V4 (Godot 4.7)
+# Knight Online – Forest Clearing V5 (Godot 4.7)
 
-A standalone single-player MMORPG prototype in the style of classic Knight Online, built in Godot 4.7 for **Android and low-end PCs**. You choose a class, then hunt monsters in a procedurally built forest clearing using classic target-based combat and skills. Everything (map, characters, monsters, equipment) is generated from code. There are no external art assets, no server and no online login.
+A standalone single-player MMORPG prototype in the style of classic Knight Online, built in Godot 4.7 for **Android and low-end PCs**. You choose a class, hunt monsters in a procedurally built forest clearing with classic target-based combat and skills, collect loot and gold, manage a 30-slot inventory and 12 equipment slots, and trade with a merchant. Everything (map, characters, monsters, equipment) is generated from code. There are no external art assets, no server and no online login.
 
-![V4 screenshots](docs/V4_screenshots.png)
+![V5 screenshots](docs/V5_screenshots.png)
 
 ## Quick start
 
 1. Open `project.godot` in **Godot 4.7** (tested with 4.7.2) and press **F5**. The main scene is `res://demo/Main.tscn`.
-2. On the first run, pick a class on the **class selection screen**. Your choice, level, EXP and stat points are saved locally to `user://ko_forest_save.cfg`, so the screen is skipped next time. Use **Change class** in the status panel (C / STAT) to switch.
-3. Select a monster, attack it and use your three class skills.
+2. On the first run, pick a class on the **class selection screen**. New characters get 5 HP potions, 5 MP potions and 50 gold. Progress, inventory, equipment and gold are saved locally (`user://ko_forest_save.json`), so the screen is skipped next time. Use **Change class** in the status panel (C / STAT) to switch.
+3. Select a monster, attack it and use your three class skills. Pick up the loot, open the bag (I / BAG), equip what you find, and visit **Merchant Aldric** near the start to buy potions and sell drops.
 
 ## Versions
 
 | Version | Content | Docs |
 |---|---|---|
-| **V4** | Target combat, 4 classes, 12 skills, DamageCalculator, combat HUD, Android skill buttons, class selection + local save | CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md, TEST_REPORT_V4.md |
+| **V5** | Inventory (30 slots), 37 items with procedural icons, 12 equipment slots, loot tables, potions, gold, merchant, JSON save | CHANGELOG.md, TECHNICAL_AUDIT_V5.md, TEST_REPORT_V5.md |
+| V4 | Target combat, 4 classes, 12 skills, DamageCalculator, combat HUD, Android skill buttons, class selection + local save | CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md, TEST_REPORT_V4.md |
 | V3 | MMORPG player character: attributes, equipment sockets, animation state machine, camera, status panel, touch joystick | CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md, TEST_REPORT_V3.md |
 | V2 | Graphics upgrade, monster AI (IDLE/PATROL/ALERT/CHASE/ATTACK/RETURN/DEAD), spawn zones, respawn | CHANGELOG.md |
 | V1 | Forest Clearing map | CHANGELOG.md |
@@ -31,6 +32,10 @@ A standalone single-player MMORPG prototype in the style of classic Knight Onlin
 | Tab / Esc | TGT | Cycle targets / clear the target |
 | 1 / 2 / 3 | 3 skill buttons around ATK | Use class skills (cooldown shown on the button) |
 | R / C | STAT | Toggle walk/run / status panel (stat points, Change class) |
+| I or B / Esc | BAG | Open/close inventory + equipment window |
+| 4 / 5 | HP / MP | Drink an HP / MP potion (quick slots, 3 s cooldown) |
+| Z, or click/tap the loot | PICK, or tap the loot | Pick up loot (walks over if it is too far) |
+| Click/tap the merchant | Tap the merchant | Open the shop |
 | F7 / F8 / F9 | – | Quality LOW / MEDIUM / HIGH (moved from 1/2/3 in V4) |
 | F6 / F4 / F3 | – | Show touch UI on desktop / spawn-zone debug rings / hide debug overlay |
 
@@ -65,6 +70,15 @@ Class data lives in `characters/attributes/classes/*.tres` (base attributes, gro
 | Priest | Holy Attack | 12 | 3 s | 0.4 s | 12 m | 130 % holy magic damage |
 
 Skills are `.tres` files in `characters/skills/data/`. Moving cancels a cast. MP and cooldown are spent only when the skill fires.
+
+## Inventory, items and equipment
+
+- **Inventory:** 30 slots (6 × 5). Tap/click an item to select it and see its details, tap another slot to move it (same potion = merge, other item = swap), double-tap or **Use/Equip**, **Split** halves a stack. Potions and drops stack (20 / 50 / 99).
+- **Items:** 37 items in `characters/equipment/items/` (equipment) and `characters/items/data/` (potions, quest, misc). Each has a description, type, rarity (Common white, Uncommon green, Rare blue, Epic purple, Legendary orange), stack size, buy/sell price, required level, class restrictions and bonuses. Icons are drawn in code (`item_icons.gd`).
+- **Equipment (12 slots):** Main Hand, Off Hand, Helmet, Chest Armor, Gloves, Boots, Earrings, Necklace, Ring 1, Ring 2, Belt, Cape. Class and level are checked; two-handed weapons and shields exclude each other; replaced items go back to the bag. Weapons, shields, helmets, armour and capes change the 3D model; gloves, boots and jewellery change stats only.
+- **Loot:** each monster type has a table in `gameplay/loot/tables/` (gold range, drop chance, rarity weights, items). Drops show their name in rarity colour and vanish after 90 s. Rewards are given once per kill.
+- **Merchant:** buys at the listed price and sells potions and basic gear; quest items cannot be sold.
+- **Save:** JSON with a version number, written safely (temp file + backup), validated when loading, autosaved after changes and when the app is paused or closed.
 
 ## Combat rules
 
@@ -113,15 +127,20 @@ characters/
   attributes/               CharacterAttributes, CharacterClassData + classes/*.tres
   classes/                  CharacterClassManager (applies a class)
   combat/                   CombatManager, DamageCalculator, CombatFeedback (damage numbers, log)
+  items/                    ItemData (base item resource), ItemIcons + data/*.tres (potions, quest, misc)
+  inventory/                InventoryManager (30 slots, gold, potions, quick slots)
   skills/                   SkillManager, SkillData, SkillProjectile + data/*.tres (12 skills)
-  equipment/, animation/    V3 equipment sockets/items and animation state machine
-  save/                     SaveManager (user://ko_forest_save.cfg)
+  equipment/, animation/    EquipmentManager (12 slots), EquipmentItem + items/*.tres, animation state machine
+  save/                     SaveManager (versioned JSON user://ko_forest_save.json)
 ui/
   hud/                      CharacterHUD (bars, target frame, hotbar, cast bar, combat log), SkillSlot
   touch/                    Joystick, ATK, skill buttons, RUN, TGT, STAT
   class_select/             ClassSelect.tscn
+  inventory/                InventoryWindow (inventory, equipment, shop), ItemSlotView
 demo/                       Main.tscn (map + player + HUD + touch + CombatFeedback), debug overlay
-tests/                      v3_test_runner.gd, v4_test_runner.gd, run_tests.sh, screenshot.gd
+gameplay/loot/              LootTable, LootDatabase, LootDrop + tables/*.tres (one per monster type)
+gameplay/npc/               VendorNPC (Merchant Aldric), Shop (buy/sell rules)
+tests/                      v3/v4/v5_test_runner.gd, run_tests.sh, screenshot.gd
 ```
 
 All geometry is generated from code with SurfaceTool, so no art assets are needed. The map also builds inside the editor (ForestMap → *Editor Preview*). After moving a spawn zone or hero prop, tick **Rebuild Now** in the Inspector.
@@ -184,14 +203,14 @@ The default is AUTO, which picks LOW on mobile/web and otherwise goes by the ren
 GODOT=/path/to/Godot_v4.7.2 tests/run_tests.sh
 ```
 
-This runs the V3 suite (90 checks) and the V4 suite (130 checks) headless. The run fails on any FAIL line **or** any engine/script error. Last result: **V3 90/90, V4 130/130, 0 errors**. `tests/screenshot.gd` renders screenshots (needs a display, or Xvfb with Mesa).
+This runs the V3 (90), V4 (130) and V5 (117) suites headless. The run fails on any FAIL line **or** any engine/script error. Last result: **V3 90/90, V4 130/130, V5 117/117, 0 errors**. `tests/screenshot.gd` renders screenshots (needs a display, or Xvfb with Mesa).
 
-The project was also run by hand on an Android phone, at about 45 FPS on LOW quality. Automated tests used only the Compatibility renderer; the Mobile and Forward+ renderers were not tested automatically. See TEST_REPORT_V4.md.
+V4 was also run by hand on an Android phone, at about 45 FPS on LOW quality; V5 has not been tested on a phone yet. Automated tests used only the Compatibility renderer; the Mobile and Forward+ renderers were not tested automatically. See TEST_REPORT_V4.md.
 
 ## Known limitations
 
 - Single-player only: no multiplayer, party or chat. The Priest's Heal and Protection target yourself.
-- No loot, inventory drops or skill levelling yet.
+- No player trading, crafting, quests or skill levelling yet. Gloves, boots and jewellery have no 3D visual. Items are moved by tap-select-then-tap (no drag-and-drop).
 - Skills reuse the attack animation. There are no unique per-skill animations.
 - Balance is first-pass. Several monsters attacking a level-1 Mage together can kill it.
 

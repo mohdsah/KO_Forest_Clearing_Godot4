@@ -18,6 +18,7 @@ signal attack_result(result: String)
 
 const Calc = preload("res://characters/combat/damage_calculator.gd")
 const MONSTER_MASK := 4          # physics layer 3 = monster
+const PICKABLE_MASK := 16        # V5: physics layer 5 = loot drops, NPCs
 const HIT_POINT := 0.45          # fraction of the swing when damage lands
 const SWING_TIME := 0.45
 
@@ -118,7 +119,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"attack"):
 		attack_pressed()
 		return
+	if event.is_action_pressed(&"pickup"):
+		pickup_nearest()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"potion_hp") or event.is_action_pressed(&"potion_mp"):
+		use_potion_quick(0 if event.is_action_pressed(&"potion_hp") else 1)
+		get_viewport().set_input_as_handled()
+		return
 	var mb := event as InputEventMouseButton
+	# Mouse events emulated from a touch are ignored: the touch itself is
+	# handled below (otherwise one tap would select AND attack).
+	if mb != null and mb.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed:
 			_press_pos = mb.position
@@ -140,6 +153,51 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_target(null)
 
 
+func _loot_near(pos: Vector3, radius: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := radius
+	for l in player.get_tree().get_nodes_in_group(&"loot"):
+		var n := l as Node3D
+		if n == null or n.get(&"taken"):
+			continue
+		var d := Vector2(n.global_position.x - pos.x, n.global_position.z - pos.z).length()
+		if d <= best_d:
+			best_d = d
+			best = n
+	return best
+
+
+## V5: Z key / touch PICK - the nearest loot within 8 m (walks if needed).
+func pickup_nearest() -> String:
+	var best: Node3D = null
+	var best_d := 8.0
+	for l in player.get_tree().get_nodes_in_group(&"loot"):
+		var n := l as Node3D
+		if n == null or n.get(&"taken"):
+			continue
+		var d := n.global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	if best == null:
+		_notify("Nothing to pick up")
+		return "none"
+	return best.call(&"on_player_pick", player)
+
+
+## V5: quick potion slot 0 = HP, 1 = MP (keys 4 / 5, touch HP / MP).
+func use_potion_quick(i: int) -> String:
+	var inv := player.get_node_or_null(^"Inventory")
+	if inv == null:
+		return "none"
+	var r: String = inv.call(&"use_quick", i)
+	var msg := {"none": "No %s potions" % ("HP" if i == 0 else "MP"), "hp_full": "HP is already full", "mp_full": "MP is already full",
+		"cooldown": "Potion not ready", "dead": "", "level": "Level too low"}
+	if msg.get(r, "") != "":
+		_notify(msg[r])
+	return r
+
+
 func try_pick_at(screen_pos: Vector2) -> bool:
 	return _try_pick(screen_pos)
 
@@ -149,11 +207,23 @@ func _try_pick(screen_pos: Vector2) -> bool:
 	if cam == null:
 		return false
 	var from := cam.project_ray_origin(screen_pos)
-	var q := PhysicsRayQueryParameters3D.create(from, from + cam.project_ray_normal(screen_pos) * 120.0, MONSTER_MASK | 1)
+	var q := PhysicsRayQueryParameters3D.create(from, from + cam.project_ray_normal(screen_pos) * 120.0, MONSTER_MASK | PICKABLE_MASK | 1)
+	q.collide_with_areas = true
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		return false
 	var col := hit.collider as Node3D
+	# V5: loot drops and NPCs (vendor) handle their own click/tap.
+	if col != null and col.has_method(&"on_player_pick"):
+		if not player.call(&"is_dead"):
+			col.call(&"on_player_pick", player)
+		return true
+	# Touch-friendly: a tap on the ground right next to a loot drop picks it.
+	if col != null and not col.is_in_group(&"monster"):
+		var near := _loot_near(hit.position, 1.0)
+		if near != null and not player.call(&"is_dead"):
+			near.call(&"on_player_pick", player)
+			return true
 	if col != null and col.is_in_group(&"monster"):
 		# Selecting the current target again = attack (classic double-tap).
 		if col == target:

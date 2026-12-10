@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EquipmentItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/equipment/equipment_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "belt_leather"
+display_name = "Leather Belt"
+description = "A sturdy belt with pouches."
+item_type = 6
+rarity = 0
+max_stack = 1
+buy_price = 40
+sell_price = 10
+required_level = 1
+icon_kind = "belt"
+icon_color = Color(0.5, 0.32, 0.18, 1)
+health = 1
+max_hp = 15.0
+slot = 11

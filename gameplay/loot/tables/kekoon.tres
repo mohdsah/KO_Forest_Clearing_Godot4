@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/loot/loot_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gold_chance = 0.8
+gold_min = 2
+gold_max = 7
+rolls = 2
+drop_chance = 0.55
+rarity_weights = PackedFloat32Array(72, 22, 6, 0, 0)
+entries = Array[Dictionary]([{"id": "potion_hp_small", "weight": 4.0, "min": 1, "max": 2}, {"id": "potion_mp_small", "weight": 3.0, "min": 1, "max": 2}, {"id": "kekoon_silk", "weight": 6.0, "min": 1, "max": 3}, {"id": "gloves_leather", "weight": 1.0, "min": 1, "max": 1}, {"id": "belt_leather", "weight": 1.0, "min": 1, "max": 1}, {"id": "ring_power", "weight": 1.0, "min": 1, "max": 1}, {"id": "earring_garnet", "weight": 1.0, "min": 1, "max": 1}])

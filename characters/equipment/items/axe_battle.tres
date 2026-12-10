@@ -6,6 +6,16 @@
 script = ExtResource("1")
 id = "axe_battle"
 display_name = "Battle Axe"
+description = "A broad axe that bites through hide and bark."
+item_type = 0
+rarity = 1
+max_stack = 1
+buy_price = 300
+sell_price = 75
+required_level = 2
+allowed_classes = PackedStringArray("warrior")
+icon_kind = "axe"
+icon_color = Color(0.7, 0.7, 0.74, 1)
+attack = 16.0
 slot = 2
 placeholder_kind = "axe_battle"
-attack = 16.0

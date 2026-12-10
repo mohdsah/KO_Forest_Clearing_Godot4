@@ -6,7 +6,16 @@
 script = ExtResource("1")
 id = "cape_red"
 display_name = "Crimson Cape"
+description = "A red wool cape."
+item_type = 1
+rarity = 0
+max_stack = 1
+buy_price = 80
+sell_price = 20
+required_level = 1
+icon_kind = "cape"
+icon_color = Color(0.75, 0.16, 0.14, 1)
+health = 2
 slot = 4
 placeholder_kind = "cape"
 tint = Color(0.75, 0.16, 0.14, 1)
-health = 2

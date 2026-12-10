@@ -56,7 +56,9 @@ static func ensure_input_actions() -> void:
 		&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT],
 		&"jump": [KEY_SPACE], &"run": [KEY_SHIFT], &"toggle_run": [KEY_R],
 		&"attack": [KEY_F], &"target_nearest": [KEY_TAB], &"status_panel": [KEY_C],
-		&"skill_1": [KEY_1], &"skill_2": [KEY_2], &"skill_3": [KEY_3]}
+		&"skill_1": [KEY_1], &"skill_2": [KEY_2], &"skill_3": [KEY_3],
+		# V5
+		&"potion_hp": [KEY_4], &"potion_mp": [KEY_5], &"inventory": [KEY_I, KEY_B], &"pickup": [KEY_Z]}
 	for action in map:
 		if InputMap.has_action(action):
 			continue

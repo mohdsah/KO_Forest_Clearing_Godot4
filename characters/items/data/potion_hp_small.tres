@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "potion_hp_small"
+display_name = "Minor Healing Potion"
+description = "Restores 80 HP."
+item_type = 7
+rarity = 0
+max_stack = 20
+buy_price = 25
+sell_price = 6
+required_level = 1
+icon_kind = "potion"
+icon_color = Color(0.9, 0.15, 0.15, 1)
+restore_hp = 80.0
+use_cooldown = 3.0

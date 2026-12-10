@@ -137,7 +137,7 @@ static func preview_stats(data: Resource) -> Dictionary:
 		"max_hp": data.hp_base + data.hp_per_health * hea + float(bonus.get("max_hp", 0.0)),
 		"max_mp": data.mp_base + data.mp_per_intelligence * intel + float(bonus.get("max_mp", 0.0)),
 		"attack": data.attack_base + data.attack_per_strength * stren + data.attack_per_dexterity * dex + float(bonus.get("attack", 0.0)),
-		"magic_power": data.magic_base + data.magic_per_intelligence * intel,
+		"magic_power": data.magic_base + data.magic_per_intelligence * intel + float(bonus.get("magic_power", 0.0)),
 		"defense": def,
 		"crit_chance": minf(0.75, data.crit_base + data.crit_per_dexterity * dex),
 		"attack_interval": maxf(0.35, data.attack_interval / (1.0 + dex * 0.004)),

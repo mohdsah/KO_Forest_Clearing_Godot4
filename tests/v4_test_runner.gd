@@ -102,6 +102,9 @@ func _reset(class_id := "warrior") -> void:
 	combat.call("set_target", null)
 	skills.call("cancel_cast")
 	skills.get("_cooldowns").clear()
+	# V5: loot from earlier kills could sit between camera and monster.
+	for l in player.get_tree().get_nodes_in_group("loot"):
+		l.queue_free()
 	if attrs.call("is_dead"):
 		player.call("respawn")
 	if attrs.call("get_class_id") != class_id:
@@ -407,7 +410,8 @@ func _test_skills_mage() -> void:
 	# Cast interrupted by moving
 	await frames(300)
 	var mp1: float = attrs.get("mp")
-	check("Skill", "cast again", skills.call("use_slot", 0) == "casting")
+	var ca: String = skills.call("use_slot", 0)
+	check("Skill", "cast again", ca == "casting", "%s, mp %.0f, target %s, dist %.1f" % [ca, attrs.get("mp"), combat.get("target"), player.global_position.distance_to(m.global_position)])
 	Input.action_press("move_back")
 	await frames(5)
 	Input.action_release("move_back")
@@ -560,6 +564,7 @@ func _test_platform_input() -> void:
 	await _reset("warrior")
 	m = _monsters("kekoon", player.global_position)[0]
 	_pin(m)
+	m.get_node("Health").call("reset", 3000.0)   # must survive ~1.5 s of auto-attack
 	await _approach(m, 3.0)
 	touch.call("set_shown", true)
 	await frames(2)
@@ -568,7 +573,7 @@ func _test_platform_input() -> void:
 	_touch(5, sp, true)
 	_touch(5, sp, false)
 	await frames(2)
-	check("Touch", "tap on monster selects it", combat.get("target") == m)
+	check("Touch", "tap on monster selects it", combat.get("target") == m, "tap at %s, target %s" % [sp, combat.get("target")])
 	var atk: Control = touch.get("attack_button")
 	var ac: Vector2 = atk.get_global_transform_with_canvas() * (atk.size * 0.5)
 	_touch(6, ac, true)
@@ -583,7 +588,8 @@ func _test_platform_input() -> void:
 	_touch(7, bc, true)
 	_touch(7, bc, false)
 	await frames(3)
-	check("Touch", "skill button 1 uses Power Strike", float(skills.call("cooldown_left", "power_strike")) > 0.0 and used[0] >= 1)
+	check("Touch", "skill button 1 uses Power Strike", float(skills.call("cooldown_left", "power_strike")) > 0.0 and used[0] >= 1,
+		"used %d, cd %.1f, target %s, mp %.0f, alive %s, dist %.1f" % [used[0], skills.call("cooldown_left", "power_strike"), combat.get("target"), attrs.get("mp"), not m.get("is_dead"), player.global_position.distance_to(m.global_position)])
 	await frames(2)
 	check("Touch", "skill button shows cooldown overlay", float(b.get("cooldown_ratio")) > 0.0)
 	check("Touch", "large touch targets (>= 88 px)", b.size.x >= 88.0 and atk.size.x >= 120.0)

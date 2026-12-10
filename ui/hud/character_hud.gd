@@ -9,6 +9,15 @@ const Style = preload("res://ui/hud/medieval_style.gd")
 const Item = preload("res://characters/equipment/equipment_item.gd")
 const Db = preload("res://characters/equipment/item_database.gd")
 const Slot = preload("res://ui/hud/skill_slot.gd")
+const ItemSlot = preload("res://ui/inventory/item_slot.gd")
+const Icons = preload("res://characters/items/item_icons.gd")
+
+signal inventory_requested
+## V5: quick potion slots (keys 4 / 5) + bag button + gold on the hotbar.
+var potion_slots: Array = []
+var inventory: Node
+var gold_label: Label
+var bag_button: Button
 
 signal change_class_requested
 
@@ -83,6 +92,11 @@ func bind(p: Node) -> void:
 		skills.connect(&"skills_changed", _refresh_hotbar)
 		_refresh_hotbar()
 	attributes.connect(&"class_changed", func(_c: String): _refresh_all())
+	inventory = p.get_node_or_null(^"Inventory")
+	if inventory != null:
+		inventory.connect(&"gold_changed", func(g: int): gold_label.text = str(g))
+		inventory.connect(&"inventory_full", func(_id: String): notify("Inventory full"))
+		gold_label.text = str(inventory.get(&"gold"))
 	var fb := get_tree().get_first_node_in_group(&"combat_feedback")
 	if fb != null:
 		fb.connect(&"logged", add_log)
@@ -204,6 +218,7 @@ func _build_v4() -> void:
 		sl.activated.connect(func(idx: int): if skills: skills.call(&"use_slot", idx))
 		hotbar.add_child(sl)
 		slots.append(sl)
+	_build_v5()
 	# Combat log (bottom centre, above the hotbar) - like a classic chat/combat box
 	_log = VBoxContainer.new()
 	_log.name = "CombatLog"
@@ -239,6 +254,51 @@ func _build_v4() -> void:
 	_notice.offset_top = 80
 	_notice.visible = false
 	add_child(_notice)
+
+
+func _build_v5() -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(14, 0)
+	hotbar.add_child(gap)
+	for i in 2:
+		var ps := ItemSlot.new()
+		ps.slot_size = 64.0
+		ps.index = i
+		ps.hotkey = str(i + 4)
+		ps.placeholder = "HP" if i == 0 else "MP"
+		var qi := i
+		ps.clicked.connect(func(_v): if combat: combat.call(&"use_potion_quick", qi))
+		hotbar.add_child(ps)
+		potion_slots.append(ps)
+	bag_button = Style.button("Bag (I)", 16)
+	bag_button.custom_minimum_size = Vector2(92, 64)
+	bag_button.pressed.connect(func(): inventory_requested.emit())
+	hotbar.add_child(bag_button)
+	var coin := TextureRect.new()
+	coin.texture = Icons.coin_icon()
+	coin.custom_minimum_size = Vector2(30, 30)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hotbar.add_child(coin)
+	gold_label = Style.label("0", 18, Color(1.0, 0.84, 0.35))
+	gold_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gold_label.custom_minimum_size = Vector2(70, 0)
+	hotbar.add_child(gold_label)
+
+
+func _update_v5() -> void:
+	if inventory == null or not hotbar.visible:
+		return
+	for i in potion_slots.size():
+		var idx: int = inventory.call(&"quick_index", i)
+		var it: Resource = inventory.call(&"get_item_at", idx) if idx >= 0 else Db.get_item(inventory.get(&"quick_slots")[i])
+		var n: int = inventory.call(&"quick_count", i)
+		var ps = potion_slots[i]
+		var shown: Resource = it if n > 0 else null
+		if ps.item != shown or ps.qty != n:
+			ps.set_item(shown, n)
+		ps.set_cooldown(inventory.call(&"cooldown_ratio", it.item_type) if it != null else 0.0)
 
 
 func _refresh_hotbar() -> void:
@@ -359,6 +419,7 @@ func _on_level_up(level: int) -> void:
 
 func _process(delta: float) -> void:
 	_update_v4(delta)
+	_update_v5()
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t <= 0.0:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "kekoon_silk"
+display_name = "Kekoon Silk"
+description = "Sticky silk thread. Merchants buy it."
+item_type = 10
+rarity = 0
+max_stack = 99
+buy_price = 0
+sell_price = 4
+required_level = 1
+icon_kind = "silk"
+icon_color = Color(0.92, 0.95, 0.8, 1)

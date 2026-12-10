@@ -11,6 +11,8 @@ signal died(killer: Node)
 const DB = preload("res://gameplay/monster_database.gd")
 const Calc = preload("res://characters/combat/damage_calculator.gd")
 const Stats = preload("res://gameplay/monster_stats.gd")
+const Loot = preload("res://gameplay/loot/loot_database.gd")
+const LootDropScript = preload("res://gameplay/loot/loot_drop.gd")
 
 @export var corpse_time := 3.0
 @export var label_distance := 28.0
@@ -42,6 +44,7 @@ var _burn_source: Node
 func setup_spawn(spawn_zone: Node3D, spawn_level: int, _manager: Node) -> void:
 	zone = spawn_zone
 	level = spawn_level
+	_loot_rng.randomize()
 	stats = DB.get_stats(String(zone.get(&"monster_type"))) as Stats
 	model.call(&"build_creature", stats.body_kind, stats.model_variant, stats.model_size, stats.body_color, stats.accent_color)
 	model.set(&"hover_height", stats.hover_height)
@@ -175,6 +178,33 @@ func _update_statuses(delta: float) -> void:
 			model.call(&"set_tint", Color.WHITE)
 
 
+## V5: rolls this monster type's loot table and scatters the drops.
+## Returns the spawned LootDrop nodes.
+var _loot_rng := RandomNumberGenerator.new()
+var loot_dropped := false
+
+func drop_loot() -> Array:
+	if loot_dropped:
+		return []
+	loot_dropped = true
+	var mtype := String(zone.get(&"monster_type")) if zone != null else ""
+	var res := Loot.roll(Loot.get_table(mtype), level, _loot_rng)
+	var parent: Node = get_tree().get_first_node_in_group(&"loot_root")
+	if parent == null:
+		parent = get_parent()
+	var out: Array = []
+	var list: Array = []
+	if int(res["gold"]) > 0:
+		list.append(["", 0, int(res["gold"])])
+	for e in res["items"]:
+		list.append([e["id"], e["qty"], 0])
+	for i in list.size():
+		var ang := TAU * float(i) / maxf(1.0, float(list.size())) + _loot_rng.randf() * 0.5
+		var pos := global_position + Vector3(cos(ang), 0.0, sin(ang)) * (1.0 + 0.35 * i)
+		out.append(LootDropScript.spawn(parent, pos, list[i][0], list[i][1], list[i][2]))
+	return out
+
+
 func _on_died(killer: Node) -> void:
 	if is_dead:
 		return
@@ -193,6 +223,9 @@ func _on_died(killer: Node) -> void:
 			receiver = killer.get_node_or_null(^"Combat")
 		if receiver != null and receiver.has_method(&"add_experience"):
 			receiver.call(&"add_experience", stats.exp_reward)
+	# V5: loot, inside the same once-only guard as the EXP reward.
+	if killer != null and is_instance_valid(killer) and killer.is_in_group(&"player"):
+		drop_loot()
 	died.emit(killer)
 	await get_tree().create_timer(corpse_time).timeout
 	queue_free()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bulture_feather"
+display_name = "Bulture Feather"
+description = "A long dark feather."
+item_type = 10
+rarity = 0
+max_stack = 99
+buy_price = 0
+sell_price = 6
+required_level = 1
+icon_kind = "feather"
+icon_color = Color(0.4, 0.32, 0.3, 1)

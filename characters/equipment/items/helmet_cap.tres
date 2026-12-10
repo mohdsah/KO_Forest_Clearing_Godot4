@@ -6,6 +6,15 @@
 script = ExtResource("1")
 id = "helmet_cap"
 display_name = "Iron Cap"
+description = "A simple iron skullcap."
+item_type = 2
+rarity = 0
+max_stack = 1
+buy_price = 60
+sell_price = 15
+required_level = 1
+icon_kind = "cap"
+icon_color = Color(0.62, 0.62, 0.66, 1)
+defense = 3.0
 slot = 0
 placeholder_kind = "helmet_cap"
-defense = 3.0

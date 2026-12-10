@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/loot/loot_table.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gold_chance = 1.0
+gold_min = 10
+gold_max = 22
+rolls = 3
+drop_chance = 0.65
+rarity_weights = PackedFloat32Array(55, 30, 12, 3, 0)
+entries = Array[Dictionary]([{"id": "potion_hp_small", "weight": 4.0, "min": 1, "max": 2}, {"id": "potion_mp_small", "weight": 3.0, "min": 1, "max": 2}, {"id": "potion_mp_large", "weight": 2.0, "min": 1, "max": 1}, {"id": "axe_battle", "weight": 1.0, "min": 1, "max": 1}, {"id": "boots_iron", "weight": 1.0, "min": 1, "max": 1}, {"id": "necklace_sage", "weight": 1.0, "min": 1, "max": 1}, {"id": "staff_crystal", "weight": 1.0, "min": 1, "max": 1}])

@@ -6,7 +6,16 @@
 script = ExtResource("1")
 id = "cape_blue"
 display_name = "Azure Cape"
+description = "A blue cape woven with faint runes."
+item_type = 1
+rarity = 0
+max_stack = 1
+buy_price = 80
+sell_price = 20
+required_level = 1
+icon_kind = "cape"
+icon_color = Color(0.2, 0.32, 0.75, 1)
+intelligence = 2
 slot = 4
 placeholder_kind = "cape"
 tint = Color(0.2, 0.32, 0.75, 1)
-intelligence = 2
