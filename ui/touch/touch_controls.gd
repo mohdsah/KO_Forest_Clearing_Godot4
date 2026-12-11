@@ -23,6 +23,7 @@ var hp_button: TButton
 var mp_button: TButton
 var bag_button: TButton
 var pick_button: TButton
+var quest_button: TButton                 # V6
 var inventory: Node
 var skills: Node
 var _root: Control
@@ -51,6 +52,7 @@ func _ready() -> void:
 	mp_button.tint = Color(0.3, 0.45, 1.0)
 	bag_button = _button("BAG", 36.0, false)
 	pick_button = _button("PICK", 34.0, false)
+	quest_button = _button("QUEST", 36.0, false)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	visible = force_visible or DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
@@ -88,6 +90,7 @@ func _layout() -> void:
 	mp_button.position = c + Vector2(-220.0, -200.0) - mp_button.size * 0.5
 	pick_button.position = c + Vector2(-400.0, -60.0) - pick_button.size * 0.5
 	bag_button.position = Vector2(vp.x - bag_button.size.x - m, 290.0)
+	quest_button.position = Vector2(vp.x - quest_button.size.x - m - 90.0, 290.0)
 
 
 func bind(p: Node, h: Node = null) -> void:
@@ -106,6 +109,9 @@ func bind(p: Node, h: Node = null) -> void:
 	bag_button.pressed.connect(func():
 		var ui := get_tree().get_first_node_in_group(&"inventory_ui")
 		if ui: ui.call(&"toggle"))
+	quest_button.pressed.connect(func():
+		var qui := get_tree().get_first_node_in_group(&"quest_ui")
+		if qui: qui.call(&"toggle"))
 	inventory = p.get_node_or_null(^"Inventory")
 	skills = p.get_node_or_null(^"Skills")
 	for i in skill_buttons.size():

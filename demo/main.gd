@@ -14,6 +14,22 @@ const ClassManager = preload("res://characters/classes/character_class_manager.g
 const Save = preload("res://characters/save/save_manager.gd")
 const InventoryWindowScript = preload("res://ui/inventory/inventory_window.gd")
 const VendorScript = preload("res://gameplay/npc/vendor_npc.gd")
+# V6
+const NPC_SCENE = preload("res://gameplay/npc/NPC.tscn")
+const QDb = preload("res://characters/quests/quest_database.gd")
+const VillageLayout = preload("res://maps/forest_clearing/Village/village_layout.gd")
+const DialogueScript = preload("res://ui/dialogue/dialogue_manager.gd")
+const QuestWindowScript = preload("res://ui/quests/quest_window.gd")
+const HerbScript = preload("res://gameplay/quests/herb_node.gd")
+const LocationScript = preload("res://gameplay/quests/quest_location.gd")
+
+## Where new characters start and respawn (V6: Greenleaf Village).
+@export var start_spawn := "village"
+var npcs: Dictionary = {}           # npc id -> NPC node
+var dialogue: CanvasLayer
+var quest_window: CanvasLayer
+var herbs: Array = []
+var quest_locations: Dictionary = {}
 
 var inventory_window: CanvasLayer
 var vendor: Node3D
@@ -35,7 +51,8 @@ var _debug_zones := false
 
 
 func _ready() -> void:
-	var spawn := forest.get_player_spawn("karus")
+	player.set(&"spawn_faction", start_spawn)
+	var spawn := forest.get_player_spawn(start_spawn)
 	player.global_position = spawn.origin + Vector3.UP * 0.5
 	player.call(&"face_towards", -spawn.basis.z)
 	player.call(&"set_view_distance", forest.get_view_distance())
@@ -51,11 +68,23 @@ func _ready() -> void:
 	add_child(inventory_window)
 	inventory_window.call(&"bind", player, hud)
 	hud.connect(&"inventory_requested", func(): inventory_window.call(&"toggle"))
-	_spawn_vendor(spawn)
+	_spawn_village()
 	var inv := player.get_node(^"Inventory")
 	inv.connect(&"changed", _mark_dirty)
 	inv.connect(&"gold_changed", func(_g: int): _mark_dirty())
 	player.get_node(^"Equipment").connect(&"equipment_changed", func(_s: int, _i: Resource): _mark_dirty())
+	var qm := player.get_node(^"Quests")
+	qm.connect(&"changed", _mark_dirty)
+	qm.connect(&"changed", refresh_npc_markers)
+	player.get_node(^"Attributes").connect(&"level_changed", func(_l: int): refresh_npc_markers())
+	dialogue = DialogueScript.new()
+	dialogue.name = "Dialogue"
+	add_child(dialogue)
+	quest_window = QuestWindowScript.new()
+	quest_window.name = "QuestWindow"
+	add_child(quest_window)
+	quest_window.call(&"bind", player, hud)
+	hud.connect(&"quests_requested", func(): quest_window.call(&"toggle"))
 	debug_hud.call(&"bind", forest)
 	debug_hud.call(&"bind_player", player)
 	forest.get_spawn_manager().call(&"set_debug_visible", _debug_zones)
@@ -109,20 +138,58 @@ func _give_starter_supplies() -> void:
 	inv.call(&"add_gold", 50)
 
 
-func _spawn_vendor(spawn: Transform3D) -> void:
-	var fwd := -spawn.basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized()
-	var side := fwd.cross(Vector3.UP).normalized()
-	var p := spawn.origin + fwd * 8.0 + side * 4.0
-	p.y = forest.get_ground_height(p.x, p.z)
-	vendor = VendorScript.new()
-	vendor.name = "Merchant"
-	add_child(vendor)
-	vendor.global_position = p
-	# Face the player's start position (the stall front is +Z).
-	var to := spawn.origin - p
-	vendor.rotation.y = atan2(to.x, to.z)
+## V6: NPCs, herb patches, quest location triggers and the gate sign of
+## Greenleaf Village (the buildings are part of the map: forest_village.gd).
+func _spawn_village() -> void:
+	var root := Node3D.new()
+	root.name = "Village"
+	add_child(root)
+	var spawns: Dictionary = VillageLayout.npc_spawns()
+	for id in spawns:
+		var n: Node3D
+		if id == "merchant_aldric":
+			n = VendorScript.new()          # V5 merchant class (shop on click)
+		else:
+			n = NPC_SCENE.instantiate()
+			n.set(&"data", QDb.NPC_DATA[id])
+		n.name = String(id).to_pascal_case()
+		n.transform = spawns[id]
+		root.add_child(n)
+		npcs[id] = n
+	vendor = npcs["merchant_aldric"]
+	for p in VillageLayout.herb_spots():
+		var h: Node3D = HerbScript.new()
+		h.position = p
+		root.add_child(h)
+		herbs.append(h)
+	var locs: Dictionary = VillageLayout.quest_locations()
+	for id in locs:
+		var a: Node3D = LocationScript.new()
+		a.set(&"location_id", id)
+		a.set(&"radius", locs[id][1])
+		a.set(&"display_name", locs[id][2])
+		a.position = locs[id][0]
+		root.add_child(a)
+		quest_locations[id] = a
+	var sign := Label3D.new()
+	sign.text = "Greenleaf Village"
+	sign.font_size = 64
+	sign.pixel_size = 0.006
+	sign.modulate = Color(1.0, 0.9, 0.6)
+	sign.outline_size = 12
+	sign.outline_modulate = Color(0.2, 0.12, 0.05)
+	sign.position = VillageLayout.gate_position() + Vector3(0, 2.95, 0) + VillageLayout.fwd() * 0.32
+	sign.rotation.y = VillageLayout.yaw_facing(VillageLayout.fwd())
+	root.add_child(sign)
+	refresh_npc_markers.call_deferred()
+
+
+func refresh_npc_markers() -> void:
+	var qm := player.get_node_or_null(^"Quests")
+	if qm == null:
+		return
+	for id in npcs:
+		npcs[id].call(&"set_quest_marker", qm.call(&"marker_for", id))
 
 
 func _mark_dirty() -> void:

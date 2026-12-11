@@ -47,6 +47,9 @@ const ITEMS := {
 	"bandicoot_hide": preload("res://characters/items/data/bandicoot_hide.tres"),
 	"bulture_feather": preload("res://characters/items/data/bulture_feather.tres"),
 	"werewolf_claw": preload("res://characters/items/data/werewolf_claw.tres"),
+	# V6 quest items
+	"moonleaf_herb": preload("res://characters/items/data/moonleaf_herb.tres"),
+	"lost_supplies": preload("res://characters/items/data/lost_supplies.tres"),
 }
 
 

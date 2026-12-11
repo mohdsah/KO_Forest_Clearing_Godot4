@@ -23,6 +23,8 @@ const Config = preload("res://maps/forest_clearing/Shared/forest_config.gd")
 const RockScatter = preload("res://maps/forest_clearing/Rocks/rock_scatter.gd")
 const VegetationScatter = preload("res://maps/forest_clearing/Vegetation/vegetation_scatter.gd")
 const PropsScript = preload("res://maps/forest_clearing/Props/forest_props.gd")
+const VillageScript = preload("res://maps/forest_clearing/Village/forest_village.gd")
+const VillageLayout = preload("res://maps/forest_clearing/Village/village_layout.gd")
 
 enum QualityOption { AUTO = -1, LOW = 0, MEDIUM = 1, HIGH = 2 }
 
@@ -83,11 +85,23 @@ func build_map() -> void:
 	vegetation.call(&"build", config, spawns.call(&"get_zones"))
 	grass.call(&"build", config)
 	props.call(&"build", config)
+	_village().call(&"build", config)     # V6: Greenleaf Village
 	environment_node.call(&"apply_quality", config)
 	build_time_ms = Time.get_ticks_msec() - t0
 	print("[ForestMap] built in %d ms | quality %s | %d trees (%d colliders) | %d grass clumps" % [
 		build_time_ms, Config.quality_name(config.quality), trees.get(&"tree_count"),
 		trees.get(&"collider_count"), grass.get(&"clump_count")])
+
+
+## V6: the village node is created in code (no scene change needed).
+func _village() -> Node3D:
+	var v := get_node_or_null(^"Village") as Node3D
+	if v == null:
+		v = Node3D.new()
+		v.name = "Village"
+		v.set_script(VillageScript)
+		add_child(v)
+	return v
 
 
 ## Rebuild visuals for a new quality at runtime (collision layout is unchanged).
@@ -171,6 +185,8 @@ func get_player_spawn(faction := "", index := 0) -> Transform3D:
 	var spawns_root := get_node(^"PlayerSpawns")
 	var marker: Node3D
 	match faction.to_lower():
+		"village":
+			return VillageLayout.player_spawn()
 		"karus":
 			marker = spawns_root.get_node(^"Spawn_Karus")
 		"elmorad", "el_morad":

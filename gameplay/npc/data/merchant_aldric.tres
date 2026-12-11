@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/npc/npc_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "merchant_aldric"
+display_name = "Merchant Aldric"
+title = "Merchant"
+npc_type = 1
+greeting = PackedStringArray("Potions, gloves, rings - the finest goods in the forest!")
+idle_lines = PackedStringArray("Fresh potions! Fresh potions!", "Fair prices, honest scales.")
+interact_range = 4.0
+skin = Color(0.82, 0.62, 0.48, 1)
+hair = Color(0.55, 0.5, 0.45, 1)
+tunic = Color(0.5, 0.32, 0.12, 1)
+head_item = "helmet_cap"
+right_hand_item = ""
+left_hand_item = ""
+item_tint = Color(1, 1, 1, 1)
+stock = PackedStringArray("potion_hp_small", "potion_mp_small", "potion_hp_large", "potion_mp_large", "gloves_leather", "boots_leather", "belt_leather", "helmet_cap", "dagger_steel", "ring_power", "ring_wisdom", "shield_round")
+opens_shop_directly = true

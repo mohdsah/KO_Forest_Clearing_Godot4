@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/npc/npc_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "villager_lina"
+display_name = "Lina"
+title = "Herbalist"
+npc_type = 4
+greeting = PackedStringArray("Oh, hello! Lovely day for herb picking, isn't it?", "Moonleaf grows just outside the fence, left and right of the gate. Elder Maren knows what to do with it.")
+idle_lines = PackedStringArray("Moonleaf smells like rain.", "Have you seen my basket?")
+interact_range = 3.5
+skin = Color(0.9, 0.72, 0.6, 1)
+hair = Color(0.6, 0.3, 0.12, 1)
+tunic = Color(0.35, 0.55, 0.3, 1)
+head_item = ""
+right_hand_item = ""
+left_hand_item = ""
+item_tint = Color(1, 1, 1, 1)
+stock = PackedStringArray()
+opens_shop_directly = false

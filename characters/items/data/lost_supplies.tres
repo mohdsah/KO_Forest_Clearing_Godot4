@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lost_supplies"
+display_name = "Lost Supply Bundle"
+description = "A bundle of village supplies, carried off by bandicoots. Return it to Elder Maren. Cannot be sold."
+item_type = 9
+rarity = 1
+max_stack = 10
+buy_price = 0
+sell_price = 0
+required_level = 1
+icon_kind = "crate"
+icon_color = Color(0.62, 0.46, 0.26, 1)

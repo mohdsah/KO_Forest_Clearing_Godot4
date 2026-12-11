@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_guardian"
+title = "Forest Guardian"
+description = "A lycan pack leader rules the Lycan Grove deep in the forest. Defeat a lycan and Tomas will reward you with a rare weapon from the village armoury."
+giver_npc_id = "guard_tomas"
+turn_in_npc_id = ""
+required_level = 3
+prerequisites = PackedStringArray("forest_patrol")
+repeatable = false
+objectives = Array[Dictionary]([{"type": "kill", "targets": ["lycan"], "count": 1, "text": "Defeat a lycan in the Lycan Grove"}])
+reward_exp = 600
+reward_gold = 300
+reward_items = Array[Dictionary]([])
+class_reward_items = {"warrior": [{"id": "rune_blade", "qty": 1}], "rogue": [{"id": "rune_blade", "qty": 1}], "mage": [{"id": "staff_crystal", "qty": 1}], "priest": [{"id": "staff_crystal", "qty": 1}]}
+offer_text = PackedStringArray("You handled the small beasts well. Now for a real test.", "Lycans hunt in the Lycan Grove, deep in the forest. Bring one down and the armoury's best weapon for your kind is yours.")
+progress_text = "A lycan, from the Lycan Grove. Go in prepared."
+complete_text = PackedStringArray("You actually did it! The forest has a new guardian.", "As promised - a rare weapon from the armoury.")

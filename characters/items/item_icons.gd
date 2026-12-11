@@ -148,6 +148,19 @@ static func draw(kind: String, c: Color, rarity: Color) -> Image:
 				var p := Vector2(16, 53).lerp(Vector2(46, 13), float(i) / 8.0)
 				_line(img, p, p + Vector2(-10, -4), 4, c)
 				_line(img, p, p + Vector2(6, 8), 4, dark)
+		"herb":
+			_line(img, Vector2(32, 58), Vector2(32, 26), 3, dark)
+			for k in 5:
+				var a := -PI * 0.5 + (k - 2) * 0.55
+				var tip := Vector2(32, 34) + Vector2.from_angle(a) * 24.0
+				_poly(img, [Vector2(32, 36), Vector2(32, 36).lerp(tip, 0.5) + Vector2.from_angle(a + PI * 0.5) * 6.0, tip, Vector2(32, 36).lerp(tip, 0.5) - Vector2.from_angle(a + PI * 0.5) * 6.0], c if k % 2 == 0 else lite)
+			_circle(img, Vector2(32, 18), 4, Color(0.95, 0.95, 1.0))
+		"crate":
+			_rect(img, Rect2(12, 20, 40, 34), dark)
+			_rect(img, Rect2(14, 22, 36, 30), c)
+			_line(img, Vector2(14, 22), Vector2(50, 52), 3, dark)
+			_line(img, Vector2(50, 22), Vector2(14, 52), 3, dark)
+			_rect(img, Rect2(10, 14, 44, 8), lite)
 		"coin":
 			for i in 3:
 				var cc := Vector2(26 + i * 6, 42 - i * 10)

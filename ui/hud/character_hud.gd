@@ -13,6 +13,12 @@ const ItemSlot = preload("res://ui/inventory/item_slot.gd")
 const Icons = preload("res://characters/items/item_icons.gd")
 
 signal inventory_requested
+signal quests_requested
+## V6: quest tracker (left, under the player frame) + Quests button.
+const QDb = preload("res://characters/quests/quest_database.gd")
+var quests: Node
+var tracker: VBoxContainer
+var quest_button: Button
 ## V5: quick potion slots (keys 4 / 5) + bag button + gold on the hotbar.
 var potion_slots: Array = []
 var inventory: Node
@@ -92,6 +98,14 @@ func bind(p: Node) -> void:
 		skills.connect(&"skills_changed", _refresh_hotbar)
 		_refresh_hotbar()
 	attributes.connect(&"class_changed", func(_c: String): _refresh_all())
+	quests = p.get_node_or_null(^"Quests")
+	if quests != null:
+		quests.connect(&"changed", refresh_tracker)
+		quests.connect(&"notice", func(t: String): add_log(t, Color(1.0, 0.86, 0.45)))
+		quests.connect(&"quest_ready", func(qid: String): toast("QUEST COMPLETE\n%s - return to %s" % [QDb.get_quest(qid).title, QDb.npc_name(QDb.get_quest(qid).turn_in_npc())]))
+		quests.connect(&"quest_accepted", func(qid: String): toast("Quest accepted: %s" % QDb.get_quest(qid).title))
+		quests.connect(&"quest_turned_in", func(qid: String): toast("Quest turned in: %s" % QDb.get_quest(qid).title))
+		refresh_tracker()
 	inventory = p.get_node_or_null(^"Inventory")
 	if inventory != null:
 		inventory.connect(&"gold_changed", func(g: int): gold_label.text = str(g))
@@ -219,6 +233,7 @@ func _build_v4() -> void:
 		hotbar.add_child(sl)
 		slots.append(sl)
 	_build_v5()
+	_build_v6()
 	# Combat log (bottom centre, above the hotbar) - like a classic chat/combat box
 	_log = VBoxContainer.new()
 	_log.name = "CombatLog"
@@ -270,6 +285,10 @@ func _build_v5() -> void:
 		ps.clicked.connect(func(_v): if combat: combat.call(&"use_potion_quick", qi))
 		hotbar.add_child(ps)
 		potion_slots.append(ps)
+	quest_button = Style.button("Quests (L)", 16)
+	quest_button.custom_minimum_size = Vector2(108, 64)
+	quest_button.pressed.connect(func(): quests_requested.emit())
+	hotbar.add_child(quest_button)
 	bag_button = Style.button("Bag (I)", 16)
 	bag_button.custom_minimum_size = Vector2(92, 64)
 	bag_button.pressed.connect(func(): inventory_requested.emit())
@@ -285,6 +304,56 @@ func _build_v5() -> void:
 	gold_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gold_label.custom_minimum_size = Vector2(70, 0)
 	hotbar.add_child(gold_label)
+
+
+func _build_v6() -> void:
+	tracker = VBoxContainer.new()
+	tracker.name = "QuestTracker"
+	tracker.position = Vector2(18, 140)
+	tracker.custom_minimum_size = Vector2(360, 0)
+	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker.add_theme_constant_override(&"separation", 2)
+	add_child(tracker)
+
+
+## Big centred message (level up, quest complete...).
+func toast(text: String, seconds := 2.8) -> void:
+	_toast.text = text
+	_toast.visible = true
+	_toast_t = seconds
+
+
+func refresh_tracker() -> void:
+	if tracker == null or quests == null:
+		return
+	for c in tracker.get_children():
+		tracker.remove_child(c)
+		c.queue_free()
+	var ids: Array = quests.call(&"active_ids")
+	var pend_n: int = quests.call(&"pending_count")
+	if ids.is_empty() and pend_n == 0:
+		return
+	tracker.add_child(Style.label("Quests", 17, Style.GOLD))
+	for qid in ids.slice(0, 4):
+		var q: Resource = QDb.get_quest(qid)
+		var ready: bool = quests.call(&"is_ready", qid)
+		tracker.add_child(Style.label(q.title + ("  ✓" if ready else ""), 16, Color(0.55, 1.0, 0.55) if ready else Color(1.0, 0.92, 0.7)))
+		if ready:
+			tracker.add_child(Style.label("   Return to " + QDb.npc_name(q.turn_in_npc()), 14, Color(0.8, 0.95, 0.8)))
+		else:
+			for i in q.objectives.size():
+				tracker.add_child(Style.label("   " + String(quests.call(&"objective_text", qid, i)), 14))
+	var pend: int = quests.call(&"pending_count")
+	if pend > 0:
+		tracker.add_child(Style.label("%d reward item(s) waiting - Quests (L)" % pend, 14, Color(1.0, 0.7, 0.4)))
+
+
+func tracker_text() -> String:
+	var parts: Array[String] = []
+	if tracker != null:
+		for c in tracker.get_children():
+			parts.append((c as Label).text)
+	return "\n".join(parts)
 
 
 func _update_v5() -> void:

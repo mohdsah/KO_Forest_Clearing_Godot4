@@ -1,20 +1,21 @@
-# Knight Online – Forest Clearing V5 (Godot 4.7)
+# Knight Online – Forest Clearing V6 (Godot 4.7)
 
-A standalone single-player MMORPG prototype in the style of classic Knight Online, built in Godot 4.7 for **Android and low-end PCs**. You choose a class, hunt monsters in a procedurally built forest clearing with classic target-based combat and skills, collect loot and gold, manage a 30-slot inventory and 12 equipment slots, and trade with a merchant. Everything (map, characters, monsters, equipment) is generated from code. There are no external art assets, no server and no online login.
+A standalone single-player MMORPG prototype in the style of classic Knight Online, built in Godot 4.7 for **Android and low-end PCs**. You choose a class, hunt monsters in a procedurally built forest clearing with classic target-based combat and skills, collect loot and gold, manage a 30-slot inventory and 12 equipment slots, and take quests from the villagers of Greenleaf Village. Everything (map, characters, monsters, equipment) is generated from code. There are no external art assets, no server and no online login.
 
-![V5 screenshots](docs/V5_screenshots.png)
+![V6 screenshots](docs/V6_screenshots.png)
 
 ## Quick start
 
 1. Open `project.godot` in **Godot 4.7** (tested with 4.7.2) and press **F5**. The main scene is `res://demo/Main.tscn`.
 2. On the first run, pick a class on the **class selection screen**. New characters get 5 HP potions, 5 MP potions and 50 gold. Progress, inventory, equipment and gold are saved locally (`user://ko_forest_save.json`), so the screen is skipped next time. Use **Change class** in the status panel (C / STAT) to switch.
-3. Select a monster, attack it and use your three class skills. Pick up the loot, open the bag (I / BAG), equip what you find, and visit **Merchant Aldric** near the start to buy potions and sell drops.
+3. You start in **Greenleaf Village**. Talk to the villagers with a gold **!** over their heads (click/tap them or press E), accept quests, then head out through the gate. Select a monster, attack it and use your three class skills. Pick up the loot, open the bag (I / BAG), equip what you find, and come back to hand in quests (**?**). Merchant Aldric and Brom the blacksmith sell gear.
 
 ## Versions
 
 | Version | Content | Docs |
 |---|---|---|
-| **V5** | Inventory (30 slots), 37 items with procedural icons, 12 equipment slots, loot tables, potions, gold, merchant, JSON save | CHANGELOG.md, TECHNICAL_AUDIT_V5.md, TEST_REPORT_V5.md |
+| **V6** | Greenleaf Village, 5 NPCs, dialogue, 7 quests (kill / collect / talk / reach), quest log + tracker, rewards with pending claim, save v6 | CHANGELOG.md, TECHNICAL_AUDIT_V6.md, TEST_REPORT_V6.md |
+| V5 | Inventory (30 slots), 37 items with procedural icons, 12 equipment slots, loot tables, potions, gold, merchant, JSON save | CHANGELOG.md, TECHNICAL_AUDIT_V5.md, TEST_REPORT_V5.md |
 | V4 | Target combat, 4 classes, 12 skills, DamageCalculator, combat HUD, Android skill buttons, class selection + local save | CHANGELOG_V4.md, TECHNICAL_AUDIT_V4.md, TEST_REPORT_V4.md |
 | V3 | MMORPG player character: attributes, equipment sockets, animation state machine, camera, status panel, touch joystick | CHANGELOG_V3.md, TECHNICAL_AUDIT_V3.md, TEST_REPORT_V3.md |
 | V2 | Graphics upgrade, monster AI (IDLE/PATROL/ALERT/CHASE/ATTACK/RETURN/DEAD), spawn zones, respawn | CHANGELOG.md |
@@ -35,7 +36,9 @@ A standalone single-player MMORPG prototype in the style of classic Knight Onlin
 | I or B / Esc | BAG | Open/close inventory + equipment window |
 | 4 / 5 | HP / MP | Drink an HP / MP potion (quick slots, 3 s cooldown) |
 | Z, or click/tap the loot | PICK, or tap the loot | Pick up loot (walks over if it is too far) |
-| Click/tap the merchant | Tap the merchant | Open the shop |
+| Click/tap an NPC, or E | Tap the NPC | Talk (dialogue) – the merchant opens his shop |
+| L or J | QUEST | Quest log (Available / Active / Completed, Claim rewards) |
+| Space / ← / 1–9 / Esc | Buttons | Dialogue: next line / back / choose / close |
 | F7 / F8 / F9 | – | Quality LOW / MEDIUM / HIGH (moved from 1/2/3 in V4) |
 | F6 / F4 / F3 | – | Show touch UI on desktop / spawn-zone debug rings / hide debug overlay |
 
@@ -71,6 +74,24 @@ Class data lives in `characters/attributes/classes/*.tres` (base attributes, gro
 
 Skills are `.tres` files in `characters/skills/data/`. Moving cancels a cast. MP and cooldown are spent only when the skill fires.
 
+## Village, NPCs and quests
+
+- **Greenleaf Village** lies in the western forest, reached by its own trail from the ring trail (signpost). Gate, palisade, square with a well, merchant house, blacksmith forge, Elder's house with a quest board. Moonleaf herbs grow outside the fence.
+- **NPCs:** Elder Maren (quest giver), Merchant Aldric (shop), Brom (blacksmith – Trade in the dialogue), Tomas (village guard, quests), Lina (herbalist). Data in `gameplay/npc/data/*.tres`, scene `gameplay/npc/NPC.tscn`.
+- **Quests** (`characters/quests/data/*.tres`):
+
+| Quest | Giver | Objective | Rewards |
+|---|---|---|---|
+| Forest Patrol | Tomas | Slay 3 kekoons or bandicoots | 120 EXP, 60 gold |
+| Herb Collection | Elder Maren | Gather 5 Moonleaf Herbs | 150 EXP, 3 HP + 2 MP potions |
+| Village Messenger | Elder Maren | Talk to Brom and Tomas, return | 100 EXP, 40 gold, 2 MP potions |
+| Lost Supplies | Elder Maren (after Herb Collection) | Recover 3 bundles dropped by bandicoots | 200 EXP, 80 gold, Leather Boots |
+| Scout the Old Shrine | Elder Maren (after Messenger) | Reach the Old Shrine | 120 EXP, 30 gold |
+| Forest Guardian | Tomas (Lv 3, after Patrol) | Defeat a lycan | 600 EXP, 300 gold, Rune Blade (Warrior/Rogue) or Crystal Staff (Mage/Priest) |
+| Wolf Culling (repeatable) | Tomas (Lv 2, after Patrol) | Cull 2 wolves | 80 EXP, 40 gold |
+
+- Rewards are given exactly once. If the bag is full, EXP and gold are paid and the items wait as **pending rewards** – claim them in the quest log.
+
 ## Inventory, items and equipment
 
 - **Inventory:** 30 slots (6 × 5). Tap/click an item to select it and see its details, tap another slot to move it (same potion = merge, other item = swap), double-tap or **Use/Equip**, **Split** halves a stack. Potions and drops stack (20 / 50 / 99).
@@ -100,6 +121,7 @@ Skills are `.tres` files in `characters/skills/data/`. Moving cancels a cast. MP
 - **Tree line:** starts at r ≈ 30 m. It mixes broadleaf trees and pines, with more pines further out, and has small glades inside.
 - **Trails:** four winding trails lead out of the arena to `ZoneExits/Exit_*` markers, which you can use for portals to other zones.
 - **Edges:** the ground rises gently toward the forest edge. Rim hills plus an invisible ring wall at r = 76 m keep players inside.
+- **Greenleaf Village (V6):** a levelled glade in the western forest with its own spur trail; the start and respawn point.
 - **Spawn zones:** there are 8 (kekoon, bandicoot, wolf, bulture, silan for solo hunting; werewolf, gavolt and lycan party zones deeper in). Each has 3 spawn points behind trees, bushes or rocks, so monsters come out of cover into the clearing.
 - **Player spawns:** `Spawn_Karus` and `Spawn_ElMorad` sit at opposite trail entrances for PvP, plus 4 neutral spawns.
 - **Landmarks:** an Ancient Oak and an Elder Pine, which are hand-placeable hero trees.
@@ -139,7 +161,11 @@ ui/
   inventory/                InventoryWindow (inventory, equipment, shop), ItemSlotView
 demo/                       Main.tscn (map + player + HUD + touch + CombatFeedback), debug overlay
 gameplay/loot/              LootTable, LootDatabase, LootDrop + tables/*.tres (one per monster type)
-gameplay/npc/               VendorNPC (Merchant Aldric), Shop (buy/sell rules)
+gameplay/npc/               NPC.tscn + npc.gd, NPCData + data/*.tres, VendorNPC, Shop (buy/sell rules)
+gameplay/quests/            HerbNode (gathering), QuestLocation (reach triggers)
+characters/quests/          QuestData + data/*.tres, QuestDatabase, QuestManager
+ui/dialogue/, ui/quests/    DialogueManager, QuestWindow
+maps/forest_clearing/Village/  VillageLayout (blueprint), forest_village.gd (buildings)
 tests/                      v3/v4/v5_test_runner.gd, run_tests.sh, screenshot.gd
 ```
 
@@ -203,9 +229,9 @@ The default is AUTO, which picks LOW on mobile/web and otherwise goes by the ren
 GODOT=/path/to/Godot_v4.7.2 tests/run_tests.sh
 ```
 
-This runs the V3 (90), V4 (130) and V5 (117) suites headless. The run fails on any FAIL line **or** any engine/script error. Last result: **V3 90/90, V4 130/130, V5 117/117, 0 errors**. `tests/screenshot.gd` renders screenshots (needs a display, or Xvfb with Mesa).
+This runs the V3 (90), V4 (130), V5 (117) and V6 (132) suites headless. The run fails on any FAIL line **or** any engine/script error. Last result: **V3 90/90, V4 130/130, V5 117/117, V6 132/132, 0 errors**. `tests/screenshot.gd` renders screenshots (needs a display, or Xvfb with Mesa).
 
-V4 was also run by hand on an Android phone, at about 45 FPS on LOW quality; V5 has not been tested on a phone yet. Automated tests used only the Compatibility renderer; the Mobile and Forward+ renderers were not tested automatically. See TEST_REPORT_V4.md.
+V4 was also run by hand on an Android phone, at about 45 FPS on LOW quality; V5 and V6 have not been tested on a phone yet. Automated tests used only the Compatibility renderer; the Mobile and Forward+ renderers were not tested automatically. See TEST_REPORT_V4.md.
 
 ## Known limitations
 

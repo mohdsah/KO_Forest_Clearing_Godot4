@@ -38,7 +38,12 @@ const RING_WIDTH_SCALE := 0.8          # ring trail is a bit narrower
 const POIS := [
 	["ruins", 5.45, 56.0, 7.5],
 	["camp", 2.20, 58.0, 6.5],
+	# V6: Greenleaf Village (west forest, between the Bandicoot burrow and the
+	# west trail; reached by its own spur trail from the ring trail).
+	["village", 3.10, 57.0, 15.0],
 ]
+## V6: the village floor is levelled inside this radius (blends out to +5 m).
+const VILLAGE_FLAT_RADIUS := 13.5
 
 static var _ao_grid := PackedFloat32Array()
 
@@ -79,6 +84,23 @@ static func _get_patch() -> FastNoiseLite:
 # ------------------------------------------------------------------- terrain
 ## Analytic height. Use sample_height() at runtime: it is cached and matches collision.
 static func height(x: float, z: float) -> float:
+	var h := _raw_height(x, z)
+	# V6: level the village floor (local change only; the rest of the map and
+	# every spawn area keep their V2 terrain).
+	var vc := _village_center_xz()
+	var dv := Vector2(x, z).distance_to(vc)
+	if dv < VILLAGE_FLAT_RADIUS + 5.0:
+		var w := 1.0 - smoothstep(VILLAGE_FLAT_RADIUS, VILLAGE_FLAT_RADIUS + 5.0, dv)
+		h = lerpf(h, _raw_height(vc.x, vc.y) + _get_micro().get_noise_2d(x, z) * 0.04, w)
+	return h
+
+
+static func _village_center_xz() -> Vector2:
+	var p: Array = POIS[2]
+	return Vector2(cos(p[1]), sin(p[1])) * float(p[2])
+
+
+static func _raw_height(x: float, z: float) -> float:
 	var r := sqrt(x * x + z * z)
 	var n := _get_macro().get_noise_2d(x, z)
 	var d := _get_micro().get_noise_2d(x, z)

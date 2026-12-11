@@ -7,7 +7,8 @@ extends RefCounted
 ##   {"format": "ko_forest_save", "version": 5, "saved_at": unix,
 ##    "character": {"class": id, "attributes": {...}},
 ##    "inventory": {"slots": [{"slot": i, "id": s, "qty": n}], "gold": n, "quick": [id, id]},
-##    "equipment": {"items": {"RightHand": id, ...}, "kit": ["RightHand", ...]}}
+##    "equipment": {"items": {"RightHand": id, ...}, "kit": ["RightHand", ...]},
+##    "quests": {"active": {id: {"progress": [..]}}, "completed": {id: n}, "flags": {}, "pending": [...]}}  (V6)
 ## Written atomically (temp file + rename) and the previous save is kept as
 ## .bak; a corrupt main file falls back to the .bak. Item ids, slots and
 ## quantities are validated on load. V4 .cfg saves are migrated.
@@ -17,7 +18,8 @@ const BACKUP := "user://ko_forest_save.json.bak"
 const TEMP := "user://ko_forest_save.json.tmp"
 const LEGACY_PATH := "user://ko_forest_save.cfg"
 const FORMAT := "ko_forest_save"
-const VERSION := 5
+## 6 = V6 (adds "quests"). V5 files (no quests) still load.
+const VERSION := 6
 const ClassManager = preload("res://characters/classes/character_class_manager.gd")
 
 ## Report of the last load (entries dropped by validation, source file).
@@ -46,6 +48,9 @@ static func build_data(player: Node) -> Dictionary:
 	var eq := player.get_node_or_null(^"Equipment")
 	if eq != null:
 		data["equipment"] = eq.call(&"to_dict")
+	var qm := player.get_node_or_null(^"Quests")
+	if qm != null:
+		data["quests"] = qm.call(&"to_dict")
 	return data
 
 
@@ -134,11 +139,15 @@ static func load_into(player: Node) -> String:
 	var eq := player.get_node_or_null(^"Equipment")
 	if eq != null and d.get("equipment") is Dictionary:
 		dropped += int(eq.call(&"from_dict", d["equipment"]))
+	# V6 quests (after the inventory: collect progress is counted from it).
+	var qm := player.get_node_or_null(^"Quests")
+	if qm != null:
+		dropped += int(qm.call(&"from_dict", d["quests"] if d.get("quests") is Dictionary else {}))
 	player.get_node(^"Attributes").call(&"recalculate")
 	player.get_node(^"Attributes").call(&"restore_full")
 	last_load_report = {"source": d.get("_source", ""), "version": int(d.get("version", 0)), "dropped": dropped}
-	if d.get("_source", "") == "legacy_cfg":
-		save_player(player)          # migrate V4 -> V5 JSON
+	if d.get("_source", "") == "legacy_cfg" or int(d.get("version", 0)) < VERSION:
+		save_player(player)          # migrate V4 .cfg / V5 JSON -> current version
 	return cid
 
 

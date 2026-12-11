@@ -1,5 +1,26 @@
 # Changelog
 
+## V6.0 (2026-12-11) – NPC, Quest & Village
+
+Built on V5 (commit e0c4385). Details: TECHNICAL_AUDIT_V6.md, TEST_REPORT_V6.md.
+
+### Added
+- **Greenleaf Village** (`maps/forest_clearing/Village/`): original procedural village in a levelled forest glade west of the clearing – gate arch with sign, palisade, main square with well, merchant house with market stall, open blacksmith forge (anvil, forge, weapon rack), Elder's house with quest board, benches, lantern posts, cart, hay, barrels, crates, flower beds. Collision for every solid part, part of the navmesh. New spur trail + signpost ("Greenleaf Village") from the ring trail.
+- **NPC system** (`gameplay/npc/`): `NPCData` resource + reusable `NPC.tscn`; 5 NPCs of the 5 types (Quest Giver, Merchant, Blacksmith, Village Guard, General NPC); interaction range, click/tap/E, prompt, idle animation, facing the player, quest markers, speech bubbles.
+- **DialogueManager** (`ui/dialogue/`): NPC name + text, multiple lines with Next/Back, choice buttons, Accept / Decline / Complete quest / Trade / Goodbye, conditions from player level and quest state; mouse, keyboard (Space, ←, 1–9, Esc) and touch.
+- **Quests** (`characters/quests/`): `QuestData`, `QuestDatabase` (with id validation), `QuestManager` (available, accept, decline, active, progress, ready, turn in, abandon, prerequisites, level requirement, repeatable). Objective types: kill, collect, talk, reach. 7 quests: Forest Patrol, Herb Collection, Lost Supplies, Village Messenger, Scout the Old Shrine, Forest Guardian, Wolf Culling (repeatable).
+- **Rewards:** EXP, gold, multiple items, class-specific items; exactly once; full bag → pending rewards with Claim.
+- **Quest UI:** quest window (L/J, QUEST touch button) with tabs, details, objective progress, reward preview with icons, Abandon, Claim; HUD quest tracker; completion / accept / turn-in toasts; "Quests (L)" hotbar button.
+- **Gathering & triggers:** 6 Moonleaf herb patches (regrow), quest location triggers (Old Shrine, Hunter Camp, Village Gate). New items: Moonleaf Herb, Lost Supply Bundle (quest drop from bandicoots).
+- **Save v6:** quests (active, progress, completed, flags, pending rewards) in the V5 JSON save; V5 files still load and are upgraded.
+- Tests: `tests/v6_test_runner.gd` (132 checks); `run_tests.sh` runs V3–V6.
+
+### Changed
+- New characters start and respawn in Greenleaf Village (Karus/El Morad spawns still exist).
+- Merchant Aldric moved into the village (same V5 shop behaviour; now an NPC subclass).
+- Click-to-move follows the navmesh (around buildings) instead of a straight line.
+- E = talk to the nearest NPC, L/J = quest log. Jump is blocked while input is locked (dialogue).
+
 ## V5.0 (2026-12-11) – Inventory & Equipment
 
 Built on V4.1 (commit be62e89). Details: TECHNICAL_AUDIT_V5.md, TEST_REPORT_V5.md. V3/V4 history: CHANGELOG_V3.md, CHANGELOG_V4.md.

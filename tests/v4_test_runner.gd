@@ -570,6 +570,14 @@ func _test_platform_input() -> void:
 	await frames(2)
 	var cam: Camera3D = rig.get_node("SpringArm3D/Camera3D")
 	var sp := cam.unproject_position(m.global_position + Vector3.UP * 0.6)
+	# The monster under the finger (another camp member can stand in front).
+	var tq := PhysicsRayQueryParameters3D.create(cam.project_ray_origin(sp), cam.project_ray_origin(sp) + cam.project_ray_normal(sp) * 120.0, 4 | 16 | 1)
+	tq.collide_with_areas = true
+	var under = player.get_world_3d().direct_space_state.intersect_ray(tq).get("collider")
+	if under != null and under.is_in_group("monster"):
+		m = under
+		_pin(m)
+		m.get_node("Health").call("reset", 3000.0)
 	_touch(5, sp, true)
 	_touch(5, sp, false)
 	await frames(2)

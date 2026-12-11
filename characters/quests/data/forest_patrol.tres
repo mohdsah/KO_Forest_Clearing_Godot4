@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_patrol"
+title = "Forest Patrol"
+description = "Kekoons and bandicoots keep creeping up the gate road. Thin them out before they reach the village."
+giver_npc_id = "guard_tomas"
+turn_in_npc_id = ""
+required_level = 1
+prerequisites = PackedStringArray()
+repeatable = false
+objectives = Array[Dictionary]([{"type": "kill", "targets": ["kekoon", "bandicoot"], "count": 3, "text": "Slay kekoons or bandicoots"}])
+reward_exp = 120
+reward_gold = 60
+reward_items = Array[Dictionary]([])
+class_reward_items = {}
+offer_text = PackedStringArray("The beasts near the clearing are getting bold.", "Slay three kekoons or bandicoots - you will find them at the Kekoon Nest and the Bandicoot Burrow off the ring trail.")
+progress_text = "Three of them, no more, no less. Well... more is fine."
+complete_text = PackedStringArray("Good work. The gate road is quieter already.", "Here, from the watch's purse.")

@@ -226,6 +226,10 @@ func _on_died(killer: Node) -> void:
 	# V5: loot, inside the same once-only guard as the EXP reward.
 	if killer != null and is_instance_valid(killer) and killer.is_in_group(&"player"):
 		drop_loot()
+		# V6: kill objectives + quest item drops (same once-only guard).
+		var quests: Node = killer.get_node_or_null(^"Quests")
+		if quests != null:
+			quests.call(&"on_monster_killed", String(zone.get(&"monster_type")) if zone != null else "", global_position)
 	died.emit(killer)
 	await get_tree().create_timer(corpse_time).timeout
 	queue_free()

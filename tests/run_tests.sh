@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 "$GODOT" --headless --path . --import >/dev/null 2>&1
 LOG="$(mktemp)"
 CODE=0
-for SUITE in tests/v3_test_runner.gd tests/v4_test_runner.gd tests/v5_test_runner.gd; do
+for SUITE in tests/v3_test_runner.gd tests/v4_test_runner.gd tests/v5_test_runner.gd tests/v6_test_runner.gd; do
   echo "== $SUITE" >>"$LOG"
   "$GODOT" --headless --fixed-fps 60 --path . -s "$SUITE" >>"$LOG" 2>&1 || CODE=1
 done

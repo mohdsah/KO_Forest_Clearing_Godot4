@@ -15,7 +15,7 @@ const MU = preload("res://maps/forest_clearing/Shared/mesh_utils.gd")
 const FOLIAGE = preload("res://maps/forest_clearing/Shared/foliage_material.tres")
 
 const EXIT_NAMES := ["East Gate", "North Gate", "West Gate", "South Gate"]
-const POI_LABELS := {"ruins": "Old Shrine", "camp": "Hunter Camp"}
+const POI_LABELS := {"ruins": "Old Shrine", "camp": "Hunter Camp", "village": "Greenleaf Village"}
 const STONE_TOP := Color(0.62, 0.6, 0.55)
 const STONE_SIDE := Color(0.5, 0.48, 0.44)
 const WOOD := Color(0.42, 0.3, 0.18)

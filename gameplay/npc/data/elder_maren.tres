@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/npc/npc_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "elder_maren"
+display_name = "Elder Maren"
+title = "Village Elder"
+npc_type = 0
+greeting = PackedStringArray("Welcome to Greenleaf Village, traveller.", "The forest has grown restless. Wolves and worse prowl closer to our fence every night.", "If you are willing to help, I have work for you.")
+idle_lines = PackedStringArray("The forest remembers everything.", "Mind the lycans in their grove.")
+interact_range = 3.5
+skin = Color(0.84, 0.66, 0.54, 1)
+hair = Color(0.85, 0.85, 0.82, 1)
+tunic = Color(0.35, 0.28, 0.55, 1)
+head_item = ""
+right_hand_item = "staff"
+left_hand_item = ""
+item_tint = Color(1, 1, 1, 1)
+stock = PackedStringArray()
+opens_shop_directly = false

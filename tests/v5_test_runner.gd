@@ -451,7 +451,7 @@ func _test_save() -> void:
 	var atk: float = attrs.get("attack")
 	check("Save", "16. save to versioned JSON", Save.save_player(player) and FileAccess.file_exists(Save.PATH))
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(Save.PATH))
-	check("Save", "file has format + version 5 + inventory + equipment + gold", parsed is Dictionary and parsed["version"] == 5 and parsed["format"] == "ko_forest_save" and parsed.has("inventory") and parsed.has("equipment") and int(parsed["inventory"]["gold"]) == 321)
+	check("Save", "file has format + current version + inventory + equipment + gold", parsed is Dictionary and int(parsed["version"]) == Save.VERSION and parsed["format"] == "ko_forest_save" and parsed.has("inventory") and parsed.has("equipment") and int(parsed["inventory"]["gold"]) == 321)
 	# wipe and reload
 	ClassManager.apply_class(player, "warrior")
 	inv.call("clear")

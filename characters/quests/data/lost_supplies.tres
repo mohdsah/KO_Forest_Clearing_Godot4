@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lost_supplies"
+title = "Lost Supplies"
+description = "Bandicoots raided the supply cart and dragged the bundles to the Bandicoot Burrow. Defeat bandicoots to recover 3 Lost Supply Bundles and return them to Elder Maren."
+giver_npc_id = "elder_maren"
+turn_in_npc_id = ""
+required_level = 1
+prerequisites = PackedStringArray("herb_collection")
+repeatable = false
+objectives = Array[Dictionary]([{"type": "collect", "item": "lost_supplies", "count": 3, "consume": true, "drop_from": ["bandicoot"], "drop_chance": 0.6, "text": "Recover Lost Supply Bundles from bandicoots"}])
+reward_exp = 200
+reward_gold = 80
+reward_items = Array[Dictionary]([{"id": "boots_leather", "qty": 1}])
+class_reward_items = {}
+offer_text = PackedStringArray("Those thieving bandicoots stole our supply bundles!", "They live in the Bandicoot Burrow. Bring back three bundles - the bandicoots will drop them when defeated.")
+progress_text = "Three bundles. The bandicoots have them."
+complete_text = PackedStringArray("Our supplies! Now we can last the winter.", "Take these boots, they were in the bundle meant for the guards.")

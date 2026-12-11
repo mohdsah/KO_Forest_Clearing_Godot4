@@ -110,10 +110,10 @@ func _teleport(p: Vector3) -> void:
 # 1 -------------------------------------------------------------------------
 func _test_spawn() -> void:
 	await frames(60)
-	var spawn: Transform3D = forest.call("get_player_spawn", "karus")
+	var spawn: Transform3D = forest.call("get_player_spawn", main.get("start_spawn"))   # V6: village start
 	var ground := Layout.sample_height(player.global_position.x, player.global_position.z)
 	check("1 Spawn", "player in group 'player' with Health/Attributes/Equipment", player.is_in_group("player") and health != null and attrs != null and equip != null)
-	check("1 Spawn", "spawned at Karus spawn", flat(player.global_position).distance_to(flat(spawn.origin)) < 1.5,
+	check("1 Spawn", "spawned at the start spawn (V6: village)", flat(player.global_position).distance_to(flat(spawn.origin)) < 1.5,
 		"dist %.2f" % flat(player.global_position).distance_to(flat(spawn.origin)))
 	check("1 Spawn", "spawns with full HP/MP (equipment bonuses included)", is_equal_approx(float(attrs.call("get_hp")), float(attrs.get("max_hp"))) and float(attrs.get("max_hp")) > 220.0,
 		"%.0f / %.0f" % [attrs.call("get_hp"), attrs.get("max_hp")])
@@ -305,6 +305,8 @@ func _test_equipment() -> void:
 	hud.call("toggle_status")
 	# Held weapon follows the arm while walking
 	await _reset_player()
+	_teleport(Vector3(0.0, 0.0, -14.0))     # V6: open arena ground (the start is now inside the village)
+	await frames(10)
 	Input.action_press("move_forward")
 	var max_swing := 0.0
 	var max_move := 0.0
@@ -339,7 +341,7 @@ func _test_death_respawn() -> void:
 	check("9 Death", "input locked while dead", flat(player.global_position).distance_to(flat(p0)) < 0.05)
 	check("9 Death", "HUD death overlay visible", (main.get_node("CharacterHUD").get("_death") as Label).visible)
 	await frames(240)
-	var spawn: Transform3D = forest.call("get_player_spawn", "karus")
+	var spawn: Transform3D = forest.call("get_player_spawn", main.get("start_spawn"))   # V6: village start
 	check("9 Death", "respawned after delay", resp_count[0] == 1 and not attrs.call("is_dead"))
 	check("9 Death", "full HP/MP after respawn", is_equal_approx(float(attrs.call("get_hp")), float(attrs.get("max_hp"))) and is_equal_approx(float(attrs.get("mp")), float(attrs.get("max_mp"))))
 	check("9 Death", "back at spawn point", flat(player.global_position).distance_to(flat(spawn.origin)) < 1.5)

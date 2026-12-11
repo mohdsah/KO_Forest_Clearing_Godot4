@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "village_messenger"
+title = "Village Messenger"
+description = "Carry Elder Maren's message to Brom the blacksmith and to Tomas at the gate, then return to the Elder with their answers."
+giver_npc_id = "elder_maren"
+turn_in_npc_id = ""
+required_level = 1
+prerequisites = PackedStringArray()
+repeatable = false
+objectives = Array[Dictionary]([{"type": "talk", "npc": "blacksmith_brom", "text": "Deliver the message to Brom the blacksmith", "line": "Spearheads for the watch? Tell Maren they will be ready by dusk."}, {"type": "talk", "npc": "guard_tomas", "text": "Deliver the message to Tomas at the gate", "line": "Double watch at night, says the Elder? Understood. Tell her the gate holds."}])
+reward_exp = 100
+reward_gold = 40
+reward_items = Array[Dictionary]([{"id": "potion_mp_small", "qty": 2}])
+class_reward_items = {}
+offer_text = PackedStringArray("My legs are not what they were. Would you carry a message for me?", "Tell Brom at the forge and Tomas at the gate to prepare for the nights ahead, then come back to me.")
+progress_text = "Brom at the forge and Tomas at the gate. Then come back."
+complete_text = PackedStringArray("Spearheads by dusk and a double watch. Good.", "Thank you, messenger. A little something for your trouble.")

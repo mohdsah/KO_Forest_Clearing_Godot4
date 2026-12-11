@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "shrine_scouting"
+title = "Scout the Old Shrine"
+description = "Travel to the Old Shrine ruins deep in the forest and see if the old stones still stand, then report back to Elder Maren."
+giver_npc_id = "elder_maren"
+turn_in_npc_id = ""
+required_level = 1
+prerequisites = PackedStringArray("village_messenger")
+repeatable = false
+objectives = Array[Dictionary]([{"type": "reach", "location": "old_shrine", "text": "Visit the Old Shrine"}])
+reward_exp = 120
+reward_gold = 30
+reward_items = Array[Dictionary]([])
+class_reward_items = {}
+offer_text = PackedStringArray("There is an old shrine deep in the forest, older than this village.", "Go and see if it still stands. Follow the ring trail - the signposts will guide you.")
+progress_text = "The Old Shrine lies off the ring trail. Follow the signposts."
+complete_text = PackedStringArray("Still standing... the forest spirits have not left us yet.", "Here, take this for your journey.")

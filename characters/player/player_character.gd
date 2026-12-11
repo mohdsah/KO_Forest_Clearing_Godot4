@@ -26,6 +26,7 @@ var run_toggled := false
 var input_locked := false
 var virtual_move := Vector2.ZERO
 var _click_target = null
+var _path := PackedVector3Array()
 var _press_pos := Vector2.ZERO
 var _stick_index := -1
 var _stick_origin := Vector2.ZERO
@@ -58,7 +59,9 @@ static func ensure_input_actions() -> void:
 		&"attack": [KEY_F], &"target_nearest": [KEY_TAB], &"status_panel": [KEY_C],
 		&"skill_1": [KEY_1], &"skill_2": [KEY_2], &"skill_3": [KEY_3],
 		# V5
-		&"potion_hp": [KEY_4], &"potion_mp": [KEY_5], &"inventory": [KEY_I, KEY_B], &"pickup": [KEY_Z]}
+		&"potion_hp": [KEY_4], &"potion_mp": [KEY_5], &"inventory": [KEY_I, KEY_B], &"pickup": [KEY_Z],
+		# V6
+		&"interact": [KEY_E], &"quest_log": [KEY_L, KEY_J]}
 	for action in map:
 		if InputMap.has_action(action):
 			continue
@@ -91,12 +94,26 @@ func is_dead() -> bool:
 	return attributes.call(&"is_dead")
 
 
+## Click-to-move. V6: follows a navmesh path (around the village well,
+## houses and fences) when the navigation map is ready; straight line otherwise.
 func move_to(world_pos: Vector3) -> void:
 	_click_target = world_pos
+	_path = PackedVector3Array()
+	var map := get_world_3d().navigation_map
+	if map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0:
+		var p := NavigationServer3D.map_get_path(map, global_position, world_pos, true)
+		if p.size() >= 2 and Vector2(p[-1].x - world_pos.x, p[-1].z - world_pos.z).length() < 1.6:
+			p.remove_at(0)
+			_path = p
 
 
 func stop_moving() -> void:
 	_click_target = null
+	_path = PackedVector3Array()
+
+
+func get_move_path() -> PackedVector3Array:
+	return _path
 
 
 func get_move_input() -> Vector2:
@@ -172,7 +189,7 @@ func _click_move(screen_pos: Vector2) -> void:
 	var q := PhysicsRayQueryParameters3D.create(from, from + cam.project_ray_normal(screen_pos) * 200.0, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if not hit.is_empty():
-		_click_target = hit.position
+		move_to(hit.position)
 
 
 # -------------------------------------------------------------- physics
@@ -182,6 +199,7 @@ func _physics_process(delta: float) -> void:
 	var dir := Vector3.ZERO
 	if input != Vector2.ZERO:
 		_click_target = null
+		_path = PackedVector3Array()
 		var b: Basis = camera_rig.call(&"get_yaw_basis")
 		var fwd := -b.z
 		var right := b.x
@@ -189,10 +207,16 @@ func _physics_process(delta: float) -> void:
 		dir.y = 0.0
 		dir = dir.normalized() * minf(1.0, input.length())
 	elif _click_target != null and not dead:
-		var to: Vector3 = _click_target - global_position
+		while _path.size() > 1 and Vector2(_path[0].x - global_position.x, _path[0].z - global_position.z).length() < 0.45:
+			_path.remove_at(0)
+		var goal: Vector3 = _path[0] if _path.size() > 1 else _click_target
+		var to: Vector3 = goal - global_position
 		to.y = 0.0
-		if to.length() < 0.35:
+		var to_final: Vector3 = _click_target - global_position
+		to_final.y = 0.0
+		if to_final.length() < 0.35:
 			_click_target = null
+			_path = PackedVector3Array()
 		else:
 			dir = to.normalized()
 	var speed := run_speed if is_running() else walk_speed
@@ -200,7 +224,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * speed
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif enable_jump and not dead and Input.is_action_just_pressed(&"jump"):
+	elif enable_jump and not dead and not input_locked and Input.is_action_just_pressed(&"jump"):
 		velocity.y = jump_velocity
 	move_and_slide()
 	if dir.length() > 0.05:
@@ -211,6 +235,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_died() -> void:
 	_click_target = null
+	_path = PackedVector3Array()
 	virtual_move = Vector2.ZERO
 	animator.call(&"play_death")
 	await get_tree().create_timer(respawn_delay).timeout

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wolf_culling"
+title = "Wolf Culling"
+description = "Wolves from the Wolf Den threaten travellers. Cull two of them. Tomas pays every time."
+giver_npc_id = "guard_tomas"
+turn_in_npc_id = ""
+required_level = 2
+prerequisites = PackedStringArray("forest_patrol")
+repeatable = true
+objectives = Array[Dictionary]([{"type": "kill", "targets": ["wolf"], "count": 2, "text": "Cull wolves"}])
+reward_exp = 80
+reward_gold = 40
+reward_items = Array[Dictionary]([])
+class_reward_items = {}
+offer_text = PackedStringArray("The Wolf Den never empties.", "Cull two wolves and I'll pay you. Come back any time - there are always more.")
+progress_text = "Two wolves. Look for the Wolf Den."
+complete_text = PackedStringArray("Two fewer wolves. Here's your pay.")

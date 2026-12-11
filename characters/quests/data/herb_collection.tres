@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/quests/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "herb_collection"
+title = "Herb Collection"
+description = "Elder Maren needs Moonleaf herbs for healing potions. They grow just outside the fence, left and right of the village gate."
+giver_npc_id = "elder_maren"
+turn_in_npc_id = ""
+required_level = 1
+prerequisites = PackedStringArray()
+repeatable = false
+objectives = Array[Dictionary]([{"type": "collect", "item": "moonleaf_herb", "count": 5, "consume": true, "text": "Gather Moonleaf Herbs"}])
+reward_exp = 150
+reward_gold = 0
+reward_items = Array[Dictionary]([{"id": "potion_hp_small", "qty": 3}, {"id": "potion_mp_small", "qty": 2}])
+class_reward_items = {}
+offer_text = PackedStringArray("Our healer's stores are empty.", "Moonleaf grows by the palisade outside the gate. Bring me five herbs and I will share the potions we brew.")
+progress_text = "Five Moonleaf herbs, child. They grow outside the gate."
+complete_text = PackedStringArray("Wonderful, these are fresh!", "Take these potions - you will need them more than we do.")

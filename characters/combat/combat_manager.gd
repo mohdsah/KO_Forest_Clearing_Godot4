@@ -119,6 +119,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"attack"):
 		attack_pressed()
 		return
+	if event.is_action_pressed(&"interact"):
+		interact_nearest()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"pickup"):
 		pickup_nearest()
 		get_viewport().set_input_as_handled()
@@ -153,6 +157,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_target(null)
 
 
+## V6: E key / touch TALK - talk to the nearest NPC within 8 m.
+func interact_nearest() -> String:
+	var best: Node3D = null
+	var best_d := 8.0
+	for n in player.get_tree().get_nodes_in_group(&"npc"):
+		var d := (n as Node3D).global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	if best == null:
+		_notify("Nobody to talk to")
+		return "none"
+	return best.call(&"on_player_pick", player)
+
+
 func _loot_near(pos: Vector3, radius: float) -> Node3D:
 	var best: Node3D = null
 	var best_d := radius
@@ -171,7 +190,7 @@ func _loot_near(pos: Vector3, radius: float) -> Node3D:
 func pickup_nearest() -> String:
 	var best: Node3D = null
 	var best_d := 8.0
-	for l in player.get_tree().get_nodes_in_group(&"loot"):
+	for l in player.get_tree().get_nodes_in_group(&"loot") + player.get_tree().get_nodes_in_group(&"gatherable"):
 		var n := l as Node3D
 		if n == null or n.get(&"taken"):
 			continue
